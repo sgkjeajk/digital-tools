@@ -2,10 +2,14 @@
 import base64
 import json
 import os
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "stock-monitor" / "alerts"))
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding
 from recipient_registry import validate_recipients
 from private_store import load, save
+from delivery import send
 
 STATE_PATH = "stock-monitor/alerts/private-state.enc"
 
@@ -68,6 +72,17 @@ def apply():
         upsert_recipient(state, data)
     elif operation == "rule":
         upsert_rule(state, data)
+    elif operation == "test_all":
+        registry = validate_recipients(state["recipients"])
+        chats = [r["chat_id"] for r in registry.values() if r["enabled"]]
+        if not chats:
+            raise ValueError("No enabled Telegram recipients are configured")
+        sent = 0
+        for chat in chats:
+            send(chat, "Stock Monitor test: recipient connection verified. This is a test, not a stock alert.")
+            sent += 1
+        print(f"Test delivery completed for {sent} enabled recipient(s).")
+        return
     else:
         raise ValueError("Unsupported admin operation")
     save(STATE_PATH, state)
