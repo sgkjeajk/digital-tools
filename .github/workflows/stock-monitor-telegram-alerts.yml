@@ -1,9 +1,9 @@
 name: Stock Monitor Telegram alerts
 on:
-  push:
+  workflow_run:
+    workflows: ["Update Stock ETF Monitor"]
+    types: [completed]
     branches: [main]
-    paths:
-      - market-data.json
   workflow_dispatch:
     inputs:
       adminPayload:
@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   telegram:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.actor == 'github-actions[bot]')
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -38,10 +38,11 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: python scripts/telegram_alert_admin.py
       - name: Deliver stock alerts
-        if: github.event_name == 'push'
+        if: github.event_name == 'workflow_run'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           STOCK_MONITOR_STATE_KEY: ${{ secrets.STOCK_MONITOR_STATE_KEY }}
+          STOCK_MONITOR_RUN_STARTED_AT: ${{ github.event.workflow_run.run_started_at }}
         run: python scripts/telegram_alert_runner.py market-data.json
       - name: Commit encrypted private state
         if: success()
