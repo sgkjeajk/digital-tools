@@ -1,0 +1,36 @@
+name: Stock Monitor Telegram connectivity test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+    steps:
+      - name: Verify bot identity and webhook status
+        shell: python
+        run: |
+          import os, json, urllib.request
+          token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+          if not token:
+              raise SystemExit("Telegram secret missing")
+          def call(method):
+              try:
+                  with urllib.request.urlopen("https://api.telegram.org/bot" + token + "/" + method, timeout=15) as response:
+                      data = json.load(response)
+                  if not data.get("ok"):
+                      raise ValueError()
+                  return data["result"]
+              except Exception:
+                  raise SystemExit("Telegram request failed: " + method) from None
+          bot = call("getMe")
+          if bot.get("username", "").lower() != "stkrefbot":
+              raise SystemExit("Unexpected bot identity")
+          print("Verified @StkrefBot")
+          webhook = call("getWebhookInfo")
+          print("Webhook configured:", bool(webhook.get("url")))
+          print("Pending updates:", int(webhook.get("pending_update_count", 0)))
+          print("No messages consumed or sent; no webhook changes.")
