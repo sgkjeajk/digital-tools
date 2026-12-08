@@ -11,10 +11,15 @@ async function encryptedRequest(operation,data){
   if(!token)throw new Error("Connect GitHub first.");
   const key=await crypto.subtle.importKey("spki",bytes(publicKey),{name:"RSA-OAEP",hash:"SHA-256"},false,["encrypt"]);
   const clear=new TextEncoder().encode(JSON.stringify({operation,data}));
-  const encrypted=await crypto.subtle.encrypt({name:"RSA-OAEP"},key,clear);
+  const aes=await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt"]);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ciphertext=await crypto.subtle.encrypt({name:"AES-GCM",iv},aes,clear);
+  const aesRaw=await crypto.subtle.exportKey("raw",aes);
+  const encryptedKey=await crypto.subtle.encrypt({name:"RSA-OAEP"},key,aesRaw);
+  const envelope={key:base64(new Uint8Array(encryptedKey)),iv:base64(iv),data:base64(new Uint8Array(ciphertext))};
   const response=await fetch("https://api.github.com/repos/"+owner+"/"+repo+"/actions/workflows/"+workflow+"/dispatches",{
     method:"POST",headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},
-    body:JSON.stringify({ref:"main",inputs:{adminPayload:base64(new Uint8Array(encrypted))}})
+    body:JSON.stringify({ref:"main",inputs:{adminPayload:base64(new TextEncoder().encode(JSON.stringify(envelope)))}})
   });
   if(response.status!==204)throw new Error("GitHub rejected the request (HTTP "+response.status+"). Check the token’s Actions write access.");
 }
