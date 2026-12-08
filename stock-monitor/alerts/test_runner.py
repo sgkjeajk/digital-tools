@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from scripts.telegram_alert_runner import has_fresh_successful_snapshot
+from telegram_alert_runner import has_fresh_successful_snapshot
 
 class RunnerFreshnessTests(unittest.TestCase):
     def test_only_current_successful_refresh_runs_alerts(self):
