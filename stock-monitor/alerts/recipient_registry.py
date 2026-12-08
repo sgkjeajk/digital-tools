@@ -17,8 +17,25 @@ def validate_recipients(records):
         chats.add(chat)
     return result
 
-def route(rule, registry):
+def route_all(rule, registry):
+    """Return enabled private chat IDs in stable order."""
     if rule.get("enabled") != "Y":
-        return None
-    recipient = registry.get(rule.get("recipient_id"), {})
-    return recipient.get("chat_id") if recipient.get("enabled") else None
+        return []
+    ids = rule.get("recipient_ids")
+    if ids is None:
+        ids = [rule.get("recipient_id")]
+    if not isinstance(ids, list) or not ids:
+        return []
+    if len(ids) != len(set(ids)):
+        raise ValueError("Duplicate recipient in alert rule")
+    chats = []
+    for recipient_id in ids:
+        recipient = registry.get(recipient_id, {})
+        if recipient.get("enabled"):
+            chats.append(recipient["chat_id"])
+    return chats
+
+def route(rule, registry):
+    """Backward-compatible single-recipient route."""
+    chats = route_all(rule, registry)
+    return chats[0] if chats else None
