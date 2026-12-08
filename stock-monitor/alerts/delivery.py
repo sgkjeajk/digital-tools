@@ -37,8 +37,11 @@ def process(snapshot, path, sender=send):
             if recipient_id is None:
                 continue
             notification_id = rule["rule_id"] + ":" + recipient_id
+            before = json.dumps(state, sort_keys=True, separators=(",", ":"))
             decision = prepare(state, rule, quote, notification_id)
-            save(path, state)
+            after = json.dumps(state, sort_keys=True, separators=(",", ":"))
+            if before != after:
+                save(path, state)
             if decision is None:
                 continue
             message = ("{ticker}: drawdown {drawdown_pct:.2f}%\n"
