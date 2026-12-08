@@ -18,15 +18,29 @@ jobs:
           if not token:
               raise SystemExit("Missing secret")
           def call(method, **params):
-              try:
-                  req = urllib.request.Request("https://api.telegram.org/bot" + token + "/" + method, data=urllib.parse.urlencode(params).encode())
-                  with urllib.request.urlopen(req, timeout=20) as response:
-                      data = json.load(response)
-                  if not data.get("ok"):
-                      raise ValueError()
-                  return data["result"]
-              except Exception:
-                  raise SystemExit("Telegram request failed: " + method) from None
+              import time, urllib.error
+              attempts = 1 if method == "sendMessage" else 3
+              for attempt in range(attempts):
+                  try:
+                      url = "https://api.telegram.org/bot" + token + "/" + method
+                      if method == "sendMessage":
+                          req = urllib.request.Request(url, data=urllib.parse.urlencode(params).encode())
+                      else:
+                          req = urllib.request.Request(url + ("?" + urllib.parse.urlencode(params) if params else ""))
+                      with urllib.request.urlopen(req, timeout=15) as response:
+                          data = json.load(response)
+                      if not data.get("ok"):
+                          raise ValueError()
+                      return data["result"]
+                  except urllib.error.HTTPError as exc:
+                      print(method, "HTTP status", exc.code)
+                      if exc.code not in (429, 500, 502, 503, 504):
+                          break
+                  except Exception as exc:
+                      print(method, "error type", type(exc).__name__)
+                  if attempt + 1 < attempts:
+                      time.sleep(3 * (attempt + 1))
+              raise SystemExit("Telegram request failed: " + method)
           if call("getMe").get("username", "").lower() != "stkrefbot":
               raise SystemExit("Unexpected bot")
           if call("getWebhookInfo").get("url"):
