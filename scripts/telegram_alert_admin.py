@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "stock-monitor" / "alerts"))
 from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.asymmetric import padding
 from recipient_registry import validate_recipients
 from private_store import load, save
@@ -14,12 +15,15 @@ from delivery import send
 STATE_PATH = "stock-monitor/alerts/private-state.enc"
 
 def decrypt_payload():
-    encrypted = base64.b64decode(os.environ["ALERT_ADMIN_PAYLOAD"], validate=True)
+    envelope = json.loads(base64.b64decode(os.environ["ALERT_ADMIN_PAYLOAD"], validate=True))
     private_bytes = base64.b64decode(os.environ["STOCK_MONITOR_ADMIN_RSA_PRIVATE_KEY"], validate=True)
     key = serialization.load_der_private_key(private_bytes, password=None)
-    clear = key.decrypt(encrypted, padding.OAEP(
+    aes_key = key.decrypt(base64.b64decode(envelope["key"], validate=True), padding.OAEP(
         mgf=padding.MGF1(algorithm=hashes.SHA256()),
         algorithm=hashes.SHA256(), label=None))
+    clear = AESGCM(aes_key).decrypt(
+        base64.b64decode(envelope["iv"], validate=True),
+        base64.b64decode(envelope["data"], validate=True), None)
     value = json.loads(clear.decode("utf-8"))
     if not isinstance(value, dict):
         raise ValueError("Invalid admin request")
