@@ -1,8 +1,8 @@
 """Caller must serialize writers and persist reservations before delivery."""
 from alert_engine import evaluate
 
-def prepare(state, rule, quote):
-    key = rule["rule_id"]
+def prepare(state, rule, quote, notification_id=None):
+    key = notification_id or rule["rule_id"]
     records = state.setdefault("notifications", {})
     record = records.get(key, {})
     if record.get("status") == "pending":
@@ -17,8 +17,9 @@ def prepare(state, rule, quote):
         records.pop(key, None)
     return None
 
-def mark_sent(state, rule_id, message_id):
-    record = state["notifications"][rule_id]
+def mark_sent(state, rule_id, message_id, notification_id=None):
+    key = notification_id or rule_id
+    record = state["notifications"][key]
     if record.get("status") != "pending":
         raise ValueError("No pending reservation")
     record.update(status="sent", message_id=message_id)
