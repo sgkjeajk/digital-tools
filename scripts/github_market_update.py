@@ -94,3 +94,12 @@ if __name__=='__main__':
         data=refresh(history=history,eligible_tickers=eligible,include_dividend=include_dividend);data['request_id']=request_id;data['workflow_run']=os.environ.get('GITHUB_RUN_ID');data['ath_refresh_requested']=history;data['last_check_completed_at']=data.get('generated_at') or now();data['last_check_status']='prices_refreshed'
         atomic(ROOT/'market-data.json',data);atomic(ROOT/'data/stock-monitor.json',data)
         print('Price refresh completed:',len(data['instruments']),'tickers;',sum(bool(x.get('refresh_error')) for x in data['instruments']),'unavailable prices')
+
+        # Optional alert evaluation must never block market snapshot publication.
+        try:
+            import sys
+            sys.path.insert(0, str(ROOT/'stock-monitor'/'alerts'))
+            from checker_hook import inspect_snapshot
+            inspect_snapshot(data)
+        except Exception as exc:
+            print('Alert evaluation skipped safely:', type(exc).__name__)
