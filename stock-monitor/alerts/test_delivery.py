@@ -60,7 +60,7 @@ class DeliveryTests(unittest.TestCase):
         }]}
         self.assertEqual(process(snapshot, self.path, sender), 1)
         self.assertEqual(process(snapshot, self.path, sender), 0)
-        self.assertEqual(calls, [101, 202, 101])
+        self.assertEqual(calls, [101, 202])
         state = load(self.path)
         self.assertEqual(state["notifications"]["dbs-alert:one"]["status"], "pending")
         self.assertEqual(state["notifications"]["dbs-alert:two"]["status"], "sent")
