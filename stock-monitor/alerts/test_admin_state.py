@@ -7,6 +7,7 @@ from unittest import mock
 from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -37,10 +38,18 @@ class AdminStateTests(unittest.TestCase):
         private = rsa.generate_private_key(public_exponent=65537, key_size=2048)
         private_der = private.private_bytes(encoding=serialization.Encoding.DER, format=serialization.PrivateFormat.PKCS8, encryption_algorithm=serialization.NoEncryption())
         request = {"operation": "recipient", "data": {"recipient_id": "test-user", "chat_id": 987654321, "enabled": "Y"}}
-        ciphertext = private.public_key().encrypt(json.dumps(request).encode("utf-8"), padding.OAEP(mgf=padding.MGF1(algorithm=hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
+        aes_key = os.urandom(32)
+        iv = os.urandom(12)
+        ciphertext = AESGCM(aes_key).encrypt(iv, json.dumps(request).encode("utf-8"), None)
+        wrapped_key = private.public_key().encrypt(aes_key, padding.OAEP(
+            mgf=padding.MGF1(algorithm=hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
+        envelope = {"key": base64.b64encode(wrapped_key).decode("ascii"),
+                    "iv": base64.b64encode(iv).decode("ascii"),
+                    "data": base64.b64encode(ciphertext).decode("ascii")}
+        payload = base64.b64encode(json.dumps(envelope).encode("utf-8")).decode("ascii")
         names = ("ALERT_ADMIN_PAYLOAD", "STOCK_MONITOR_ADMIN_RSA_PRIVATE_KEY", "STOCK_MONITOR_STATE_KEY")
         prior = {name: os.environ.get(name) for name in names}
-        os.environ["ALERT_ADMIN_PAYLOAD"] = base64.b64encode(ciphertext).decode("ascii")
+        os.environ["ALERT_ADMIN_PAYLOAD"] = payload
         os.environ["STOCK_MONITOR_ADMIN_RSA_PRIVATE_KEY"] = base64.b64encode(private_der).decode("ascii")
         os.environ["STOCK_MONITOR_STATE_KEY"] = Fernet.generate_key().decode("ascii")
         try:
