@@ -1,0 +1,58 @@
+name: Stock Monitor Telegram alerts
+on:
+  workflow_run:
+    workflows: ["Update Stock ETF Monitor"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      adminPayload:
+        description: RSA-encrypted alert-admin request
+        required: false
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: stock-monitor-telegram-state
+  cancel-in-progress: false
+jobs:
+  telegram:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install encryption dependency
+        run: python -m pip install cryptography
+      - name: Save admin changes
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ALERT_ADMIN_PAYLOAD: ${{ inputs.adminPayload }}
+          STOCK_MONITOR_ADMIN_RSA_PRIVATE_KEY: ${{ secrets.STOCK_MONITOR_ADMIN_RSA_PRIVATE_KEY }}
+          STOCK_MONITOR_STATE_KEY: ${{ secrets.STOCK_MONITOR_STATE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python scripts/telegram_alert_admin.py
+      - name: Deliver stock alerts
+        if: github.event_name == 'workflow_run'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          STOCK_MONITOR_STATE_KEY: ${{ secrets.STOCK_MONITOR_STATE_KEY }}
+          STOCK_MONITOR_RUN_STARTED_AT: ${{ github.event.workflow_run.run_started_at }}
+        run: python scripts/telegram_alert_runner.py market-data.json
+      - name: Commit encrypted private state
+        if: success()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [ -f stock-monitor/alerts/private-state.enc ]; then git add stock-monitor/alerts/private-state.enc; fi
+          if ! git diff --cached --quiet; then
+            git commit -m 'Persist encrypted Telegram alert state'
+            git push origin main
+          else
+            echo 'No encrypted alert state changes to persist.'
+          fi
