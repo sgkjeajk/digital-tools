@@ -148,6 +148,20 @@ $("saveRule").onclick=()=>run($("saveRule"),async()=>{
   clearRuleEdit();
 });
 $("cancelRuleEdit").onclick=clearRuleEdit;
+$("sendMyChatId").onclick=async()=>{
+  const button=$("sendMyChatId"),output=$("idLookupStatus");
+  button.disabled=true;output.textContent="Requesting your ID from @StkrefBot…";
+  try{
+    requireToken();
+    const response=await fetch("https://api.github.com/repos/"+owner+"/"+repo+"/actions/workflows/stock-monitor-telegram-recipient.yml/dispatches",{
+      method:"POST",headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},
+      body:JSON.stringify({ref:"main",inputs:{revealChatId:true}})
+    });
+    if(response.status!==204)throw new Error("GitHub rejected the request (HTTP "+response.status+"). Check the token’s Actions write access.");
+    output.textContent="Request accepted. Open your @StkrefBot chat; your ID will be sent there if you previously sent /start or Hello.";
+  }catch(error){output.textContent=error.message||"ID lookup request failed.";}
+  finally{button.disabled=false;}
+};
 $("testAll").onclick=()=>run($("testAll"),async()=>{
   const id=requestId();
   await encryptRequest("test_all",{},id);
