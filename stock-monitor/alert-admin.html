@@ -13,24 +13,43 @@ h1{font-size:1.7rem;margin:.2rem 0}h2{font-size:1.15rem;margin:.1rem 0 .6rem}
 .panel{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0;box-shadow:0 3px 12px #1735520c}
 label{display:block;font-weight:600;margin:10px 0 4px}
 input,select{font:inherit;padding:9px;border:1px solid #b7c9d8;border-radius:7px;width:100%;box-sizing:border-box}
-button{font:inherit;font-weight:650;color:white;background:var(--blue);border:0;border-radius:7px;padding:10px 15px;margin-top:12px;cursor:pointer}
+button{font:inherit;font-weight:650;color:white;background:var(--blue);border:0;border-radius:7px;padding:10px 15px;margin:8px 8px 0 0;cursor:pointer}
+button.secondary{color:var(--ink);background:#e8f1f8}
 button:disabled{opacity:.55;cursor:wait}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .note{color:var(--muted);font-size:.93rem}.status{min-height:1.5em;margin:.6rem 0 0}.good{color:#176c35}.bad{color:#ad2525}
-@media(max-width:620px){.grid{grid-template-columns:1fr}}
+.list{display:grid;gap:9px;margin-top:12px}.list-row{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:11px;background:var(--pale)}
+.list-row p{margin:0;overflow-wrap:anywhere}.list-row button{flex:none;margin:0}.empty{color:var(--muted);padding:8px 0}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.list-row{align-items:flex-start;flex-direction:column}.list-row button{align-self:flex-start}}
 </style>
 </head>
 <body>
 <h1>Telegram stock alert administration</h1>
-<p class="note">Manage private recipients and drawdown rules for the stock monitor. Recipient details are encrypted in this browser before they are sent to GitHub Actions; saved state is encrypted at rest. Your GitHub token is held in this tab’s memory only and is cleared if you reload or disconnect.</p>
+<p class="note">Manage private recipients and drawdown rules for the stock monitor. Details are encrypted in this browser before being sent to GitHub Actions; saved state is encrypted at rest. Your GitHub token stays in this tab’s memory and is cleared if you reload or disconnect.</p>
 <section class="panel">
 <h2>Connect GitHub</h2>
 <label for="ghToken">GitHub token with Actions write access to sgkjeajk/digital-tools</label>
 <input id="ghToken" type="password" autocomplete="off" spellcheck="false">
 <button id="connect" type="button">Connect for this tab</button>
-<button id="disconnect" type="button">Disconnect</button>
-<p class="note">This page never saves the token in browser storage. Use your existing GitHub credential if it has the needed repository access. Do not paste it into chat.</p>
+<button id="disconnect" class="secondary" type="button">Disconnect</button>
+<p class="note">This page never saves the token in browser storage. Use your existing GitHub credential. Do not paste it into chat.</p>
 <p id="connection" class="status" role="status" aria-live="polite">Not connected.</p>
+</section>
+<section class="panel">
+<h2>Find your Telegram chat ID privately</h2>
+<p class="note">Start @StkrefBot and send it /start or Hello first. Then connect GitHub and use this button; the bot sends your numeric ID only to your own Telegram chat, not to the workflow logs.</p>
+<button id="sendMyChatId" type="button">Send my ID to my Telegram</button>
+<p id="idLookupStatus" class="status" role="status" aria-live="polite"></p>
+</section>
+<section class="panel">
+<h2>Configured recipients</h2>
+<p class="note">Load the saved list, then choose Edit beside an item to change it.</p>
+<button id="refreshConfig" type="button">Load saved configuration</button>
+<div id="recipientList" class="list" aria-live="polite"><p class="empty">Connect to GitHub, then load the saved configuration.</p></div>
+</section>
+<section class="panel">
+<h2>Configured drawdown alerts</h2>
+<div id="ruleList" class="list" aria-live="polite"><p class="empty">Load the saved configuration to view alerts.</p></div>
 </section>
 <section class="panel">
 <h2>Save or update a Telegram recipient</h2>
@@ -39,7 +58,7 @@ button:disabled{opacity:.55;cursor:wait}
 <div><label for="chatId">Private Telegram chat ID</label><input id="chatId" inputmode="numeric" autocomplete="off" placeholder="Positive number"></div>
 </div>
 <label for="recipientEnabled">Recipient status</label><select id="recipientEnabled"><option value="Y">Enabled</option><option value="N">Disabled</option></select>
-<button id="saveRecipient" type="button">Save recipient</button>
+<button id="saveRecipient" type="button">Save recipient</button><button id="cancelRecipientEdit" class="secondary" type="button" hidden>Cancel edit</button>
 </section>
 <section class="panel">
 <h2>Save or update a drawdown alert</h2>
@@ -50,7 +69,7 @@ button:disabled{opacity:.55;cursor:wait}
 <div><label for="recipientIds">Recipient labels (comma separated)</label><input id="recipientIds" autocomplete="off" placeholder="family1,family2"></div>
 </div>
 <label for="ruleEnabled">Alert status</label><select id="ruleEnabled"><option value="Y">Enabled</option><option value="N">Disabled</option></select>
-<button id="saveRule" type="button">Save alert</button>
+<button id="saveRule" type="button">Save alert</button><button id="cancelRuleEdit" class="secondary" type="button" hidden>Cancel edit</button>
 </section>
 <section class="panel">
 <h2>End-to-end delivery check</h2>
