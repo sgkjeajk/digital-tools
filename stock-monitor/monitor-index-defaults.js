@@ -92,13 +92,13 @@ const STOCKREF_BASE='https://raw.githubusercontent.com/sgkjeajk/stkref/main/';
 async function getStockRefFile(name){
  try{const data=await get(STOCKREF_BASE+name);if(!data||!Array.isArray(data.instruments))throw Error('Invalid stock-reference data');return data;}catch{return null;}
 }
-function quoteTime(q){const a=Date.parse(q?.price_as_of||''),b=Date.parse(q?.price_retrieved_at||'');return Math.max(Number.isFinite(a)?a:0,Number.isFinite(b)?b:0);}
+function quoteIsNewer(candidate,saved){const candidateAsOf=Date.parse(candidate?.price_as_of||''),savedAsOf=Date.parse(saved?.price_as_of||''),candidateRetrieved=Date.parse(candidate?.price_retrieved_at||''),savedRetrieved=Date.parse(saved?.price_retrieved_at||'');const ca=Number.isFinite(candidateAsOf)?candidateAsOf:0,sa=Number.isFinite(savedAsOf)?savedAsOf:0;return ca>sa||(ca===sa&&(Number.isFinite(candidateRetrieved)?candidateRetrieved:0)>(Number.isFinite(savedRetrieved)?savedRetrieved:0));}
 function mergeLatestMarketData(local,reference){
  if(!reference)return {...local,__sourceNote:'Warning: latest stkref feed unavailable; using the SG saved snapshot'};
  const rows=new Map((local.instruments||[]).map(x=>[x.ticker,x]));
  for(const x of reference.instruments||[]){
   const saved=rows.get(x.ticker);
-  if(!saved||quoteTime(x)>=quoteTime(saved))rows.set(x.ticker,{...saved,...x});
+  if(!saved||quoteIsNewer(x,saved))rows.set(x.ticker,{...saved,...x});
  }
  return {...local,...reference,instruments:[...rows.values()],__sourceNote:'Market data uses the newest quote per ticker from stkref and the SG saved snapshot'};
 }
