@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: Admin update or price-alert delivery
+        description: Admin update, price-alert delivery, or temporary response cleanup
         required: false
         default: admin
         type: string
@@ -14,6 +14,11 @@ on:
       runStartedAt:
         description: Start time of the successful stock-monitor run
         required: false
+        type: string
+      requestId:
+        description: Random correlation ID for a temporary encrypted admin response
+        required: false
+        default: ''
         type: string
 permissions:
   contents: write
@@ -32,11 +37,15 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install encryption dependency
+        if: inputs.operation == 'admin'
         run: python -m pip install cryptography
-      - name: Save admin changes
-        if: inputs.operation != 'deliver'
+      - name: Save admin changes or prepare encrypted list
+        id: admin
+        if: inputs.operation == 'admin'
         env:
           ALERT_ADMIN_PAYLOAD: ${{ inputs.adminPayload }}
+          ALERT_ADMIN_REQUEST_ID: ${{ inputs.requestId }}
+          ALERT_ADMIN_RESPONSE_PATH: ${{ runner.temp }}/telegram-alert-admin-response.json
           STOCK_MONITOR_ADMIN_RSA_PRIVATE_KEY: ${{ secrets.STOCK_MONITOR_ADMIN_RSA_PRIVATE_KEY }}
           STOCK_MONITOR_STATE_KEY: ${{ secrets.STOCK_MONITOR_STATE_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -49,7 +58,7 @@ jobs:
           STOCK_MONITOR_RUN_STARTED_AT: ${{ inputs.runStartedAt }}
         run: python scripts/telegram_alert_runner.py market-data.json
       - name: Commit encrypted private state
-        if: success()
+        if: inputs.operation == 'admin' && success()
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -60,3 +69,26 @@ jobs:
           else
             echo 'No encrypted alert state changes to persist.'
           fi
+      - name: Publish one-time encrypted admin response
+        if: success() && steps.admin.outputs.response_branch != ''
+        env:
+          RESPONSE_BRANCH: ${{ steps.admin.outputs.response_branch }}
+          RESPONSE_PATH: ${{ runner.temp }}/telegram-alert-admin-response.json
+        run: |
+          git switch --orphan "$RESPONSE_BRANCH"
+          git rm -rf --quiet . || true
+          mkdir -p stock-monitor/alerts
+          cp "$RESPONSE_PATH" stock-monitor/alerts/admin-state-response.json
+          git add stock-monitor/alerts/admin-state-response.json
+          git commit -m 'Publish temporary encrypted Telegram admin response'
+          git push origin HEAD:"$RESPONSE_BRANCH"
+      - name: Remove one-time encrypted admin response
+        if: inputs.operation == 'cleanup'
+        env:
+          REQUEST_ID: ${{ inputs.requestId }}
+        run: |
+          if ! [[ "$REQUEST_ID" =~ ^[a-f0-9]{32}$ ]]; then
+            echo 'Invalid response request identifier.'
+            exit 1
+          fi
+          git push origin --delete "admin-response-$REQUEST_ID" || echo 'Temporary response branch was already removed.'
