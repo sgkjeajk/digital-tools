@@ -37,7 +37,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install encryption dependency
-        if: inputs.operation == 'admin'
+        if: inputs.operation == 'admin' || inputs.operation == 'deliver'
         run: python -m pip install cryptography
       - name: Save admin changes or prepare encrypted list
         id: admin
