@@ -47,3 +47,13 @@ test('each page preserves its own defaults through refresh, sorting and Excel ex
   assert.match(doc.getElementById('reference-time').textContent,/SGT/);
  }
 });
+
+test('monitor page labels overnight, pre-market, post-market and regular quote timestamps',()=>{
+ const {ctx}=loadPage('index.html');
+ const timestamp='2026-12-09T07:55:50Z';
+ assert.match(ctx.quoteTimeLabel({price_as_of:timestamp,price_session:'OVERNIGHT'},'QQQ'),/^Overnight: .* (EST|EDT)$/);
+ assert.match(ctx.quoteTimeLabel({price_as_of:timestamp,price_session:'PRE_MARKET'},'QQQ'),/^Pre-market Price · .* SGT$/);
+ assert.match(ctx.quoteTimeLabel({price_as_of:timestamp,price_session:'POST_MARKET'},'QQQ'),/^Post-market Price · .* SGT$/);
+ assert.match(ctx.quoteTimeLabel({price_as_of:timestamp,price_session:'REGULAR'},'QQQ'),/^Regular price · .* SGT$/);
+ assert.match(ctx.quoteTimeLabel({price_as_of:timestamp,refresh_error:true,price_session:'REGULAR'},'QQQ'),/^Refresh failed · .* SGT$/);
+});
