@@ -28,6 +28,7 @@ class AdminPageContractTests(unittest.TestCase):
         dispatch = stock_workflow.index("name: Dispatch Telegram alerts after a successful price check")
         self.assertGreater(dispatch, checker)
         self.assertIn("continue-on-error: true", stock_workflow[dispatch:])
+        self.assertIn("github.event_name == 'push'", stock_workflow[dispatch:])
 
 if __name__ == "__main__":
     unittest.main()
