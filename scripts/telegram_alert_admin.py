@@ -43,9 +43,11 @@ def upsert_recipient(state, data):
         raise ValueError("Invalid recipient fields")
     if replace_alias is not None and (not isinstance(replace_alias, str) or not replace_alias):
         raise ValueError("Invalid recipient edit identifier")
-    old_aliases = {alias}
-    if replace_alias:
-        old_aliases.add(replace_alias)
+    if replace_alias and replace_alias != alias and any(
+        row["recipient_id"] == alias for row in state["recipients"]
+    ):
+        raise ValueError("Recipient label already exists")
+    old_aliases = {replace_alias} if replace_alias else {alias}
     rows = [r for r in state["recipients"] if r["recipient_id"] not in old_aliases]
     rows.append({"recipient_id": alias, "chat_id": chat, "enabled": enabled})
     validate_recipients(rows)
@@ -80,9 +82,11 @@ def upsert_rule(state, data):
         raise ValueError("Invalid alert status")
     row = {"rule_id": rule_id, "ticker": ticker, "threshold_pct": float(threshold),
            "recipient_ids": recipient_ids, "enabled": enabled}
-    old_ids = {rule_id}
-    if replace_rule_id:
-        old_ids.add(replace_rule_id)
+    if replace_rule_id and replace_rule_id != rule_id and any(
+        item["rule_id"] == rule_id for item in state["rules"]
+    ):
+        raise ValueError("Alert label already exists")
+    old_ids = {replace_rule_id} if replace_rule_id else {rule_id}
     state["rules"] = [r for r in state["rules"] if r["rule_id"] not in old_ids] + [row]
 
 def write_encrypted_response(state, data):
