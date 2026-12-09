@@ -154,7 +154,7 @@ $("sendMyChatId").onclick=async()=>{
     requireToken();
     const response=await fetch("https://api.github.com/repos/"+owner+"/"+repo+"/actions/workflows/stock-monitor-telegram-recipient.yml/dispatches",{
       method:"POST",headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},
-      body:JSON.stringify({ref:"main",inputs:{revealChatId:true}})
+      body:JSON.stringify({ref:"main",inputs:{revealChatId:"true"}})
     });
     if(response.status!==204)throw new Error("GitHub rejected the request (HTTP "+response.status+"). Check the token’s Actions write access.");
     output.textContent="Request accepted. Open your @StkrefBot chat; your ID will be sent there if you previously sent /start or Hello.";
