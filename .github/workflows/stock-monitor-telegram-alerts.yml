@@ -76,7 +76,7 @@ jobs:
           RESPONSE_PATH: ${{ runner.temp }}/telegram-alert-admin-response.json
         run: |
           git switch --orphan "$RESPONSE_BRANCH"
-          git rm -rf --quiet .
+          git rm -rf --quiet . || true
           mkdir -p stock-monitor/alerts
           cp "$RESPONSE_PATH" stock-monitor/alerts/admin-state-response.json
           git add stock-monitor/alerts/admin-state-response.json
