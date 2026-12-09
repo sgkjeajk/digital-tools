@@ -145,7 +145,7 @@ def apply():
     else:
         raise ValueError("Unsupported admin operation")
     save(STATE_PATH, state)
-    if operation in ("recipient", "rule"):
+    if operation in ("recipient", "rule") and data.get("response_public_key"):
         write_encrypted_response(state, data)
     print("Encrypted alert settings saved.")
 
