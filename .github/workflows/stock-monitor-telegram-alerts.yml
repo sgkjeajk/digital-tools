@@ -65,6 +65,7 @@ jobs:
           if [ -f stock-monitor/alerts/private-state.enc ]; then git add stock-monitor/alerts/private-state.enc; fi
           if ! git diff --cached --quiet; then
             git commit -m 'Persist encrypted Telegram alert state'
+            git pull --rebase origin main
             git push origin main
           else
             echo 'No encrypted alert state changes to persist.'
