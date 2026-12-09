@@ -101,8 +101,7 @@ async function saveAndRefresh(operation,data,successMessage){
   const state=await waitForResponse(id,session.privateKey);
   setState(state);
   const cleaned=await cleanupResponse(id);
-  if(!cleaned)throw new Error("Settings were saved and the list updated, but GitHub did not confirm removal of its temporary encrypted response. You can safely continue.");
-  tell(successMessage,true);
+  tell(cleaned?successMessage:successMessage+" Temporary encrypted response cleanup was not queued; the saved settings are still updated.",true);
 }
 async function run(button,work){
   button.disabled=true;
