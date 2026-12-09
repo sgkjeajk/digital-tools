@@ -88,6 +88,20 @@ function chooseSort(type,key){
  const state=tableSort[type];state.dir=state.key===key&&state.dir==='asc'?'desc':'asc';state.key=key;sortTable(type);
 }
 async function get(path){const response=await fetch(path+'?ts='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('Saved data unavailable: '+response.status);return response.json();}
+const STOCKREF_BASE='https://raw.githubusercontent.com/sgkjeajk/stkref/main/';
+async function getStockRefFile(name){
+ try{const data=await get(STOCKREF_BASE+name);if(!data||!Array.isArray(data.instruments))throw Error('Invalid stock-reference data');return data;}catch{return null;}
+}
+function quoteTime(q){const a=Date.parse(q?.price_as_of||''),b=Date.parse(q?.price_retrieved_at||'');return Math.max(Number.isFinite(a)?a:0,Number.isFinite(b)?b:0);}
+function mergeLatestMarketData(local,reference){
+ if(!reference)return {...local,__sourceNote:'Warning: latest stkref feed unavailable; using the SG saved snapshot'};
+ const rows=new Map((local.instruments||[]).map(x=>[x.ticker,x]));
+ for(const x of reference.instruments||[]){
+  const saved=rows.get(x.ticker);
+  if(!saved||quoteTime(x)>=quoteTime(saved))rows.set(x.ticker,{...saved,...x});
+ }
+ return {...local,...reference,instruments:[...rows.values()],__sourceNote:'Market data uses the newest quote per ticker from stkref and the SG saved snapshot'};
+}
 function cell(tr,text,className=''){const td=document.createElement('td');td.textContent=text;td.className=className;tr.append(td);return td;}
 function tableBody(id,sectionId){let body=$(id);if(body)return body;body=document.createElement('tbody');body.id=id;$(sectionId).querySelector('table').append(body);return body;}
 function htmlEscape(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -155,8 +169,8 @@ function render(cfg,data){
  clearInterval(interval);interval=setInterval(()=>refresh(false),Math.max(5,Math.min(10,cfg.refreshIntervalMinutes||10))*60000);
  return active.map(x=>prices.get(x.ticker)||{});
 }
-async function load(){const [cfg,data,dividendData]=await Promise.all([get('../data/stock-tickers.json'),get('../market-data.json'),get('../dividend-data.json').catch(()=>null)]);if(dividendData&&Array.isArray(dividendData.instruments)){const byTicker=new Map(dividendData.instruments.map(x=>[x.ticker,x]));for(const row of (data.instruments||[])){const dividend=byTicker.get(row.ticker);if(dividend)Object.assign(row,dividend);}}await StockMonitorDisplay.initialise(cfg,hiddenTickers,rerender);return render(cfg,data);}
-async function refresh(){if(running)return;running=true;try{const rows=await load();const failed=rows.filter(x=>x.refresh_error).length;$('status').textContent=failed?failed+' ticker(s) could not be updated; their saved prices and timestamps are retained.':'Latest saved data loaded. Last refresh & check completed: '+$('reference-time').textContent+'.';}catch(e){$('status').textContent=e.message;}finally{running=false;}}
+async function load(){const [cfg,localData,localDividends,referenceData,referenceDividends]=await Promise.all([get('../data/stock-tickers.json'),get('../market-data.json'),get('../dividend-data.json').catch(()=>null),getStockRefFile('market-data.json'),getStockRefFile('dividend-data.json')]);const data=mergeLatestMarketData(localData,referenceData);const dividendData=referenceData?referenceDividends:localDividends;if(dividendData&&Array.isArray(dividendData.instruments)){const byTicker=new Map(dividendData.instruments.map(x=>[x.ticker,x]));for(const row of (data.instruments||[])){const dividend=byTicker.get(row.ticker);if(dividend)Object.assign(row,dividend);}}await StockMonitorDisplay.initialise(cfg,hiddenTickers,rerender);return render(cfg,data);}
+async function refresh(){if(running)return;running=true;try{const rows=await load();const failed=rows.filter(x=>x.refresh_error).length;$('status').textContent=(failed?failed+' ticker(s) could not be updated; their saved prices and timestamps are retained.':'Latest saved data loaded. Last refresh & check completed: '+$('reference-time').textContent+'.')+(latestData?.__sourceNote?' '+latestData.__sourceNote+'.':'');}catch(e){$('status').textContent=e.message;}finally{running=false;}}
 for(const head of document.querySelectorAll('thead')){
  const type=head.closest('#etfSection')?'ETF':head.closest('#fundSection')?'Fund':'Stock',tr=document.createElement('tr');
  const headerLines={'Prev Day Close':'Prev Day<br>Close','Prev Day % Chg':'Prev Day %<br>Chg','Current Price':'Current<br>Price','Current % Chg':'Current %<br>Chg','All-Time High':'All-Time<br>High','Drawdown %':'Drawdown<br>%','Dividend / Share':'Dividend /<br>Share','Dividend Yield %':'Dividend<br>Yield %'};
