@@ -36,6 +36,12 @@ button:disabled{opacity:.55;cursor:wait}
 <p id="connection" class="status" role="status" aria-live="polite">Not connected.</p>
 </section>
 <section class="panel">
+<h2>Find your Telegram chat ID privately</h2>
+<p class="note">Start @StkrefBot and send it /start or Hello first. Then connect GitHub and use this button; the bot sends your numeric ID only to your own Telegram chat, not to the workflow logs.</p>
+<button id="sendMyChatId" type="button">Send my ID to my Telegram</button>
+<p id="idLookupStatus" class="status" role="status" aria-live="polite"></p>
+</section>
+<section class="panel">
 <h2>Configured recipients</h2>
 <p class="note">Load the saved list, then choose Edit beside an item to change it.</p>
 <button id="refreshConfig" type="button">Load saved configuration</button>
