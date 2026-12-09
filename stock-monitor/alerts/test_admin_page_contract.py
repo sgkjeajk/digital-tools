@@ -17,6 +17,32 @@ class AdminPageContractTests(unittest.TestCase):
         self.assertIn("stock-monitor-telegram-alerts.yml", script)
         self.assertIn('operation:"admin"', script)
 
+    def test_admin_lists_saved_items_and_supports_editing(self):
+        page = (ROOT / "stock-monitor" / "alert-admin.html").read_text(encoding="utf-8")
+        script = (ROOT / "stock-monitor" / "alert-admin.js").read_text(encoding="utf-8")
+        admin = (ROOT / "scripts" / "telegram_alert_admin.py").read_text(encoding="utf-8")
+        workflow = (ROOT / ".github" / "workflows" / "stock-monitor-telegram-alerts.yml").read_text(encoding="utf-8")
+        self.assertIn("Configured recipients", page)
+        self.assertIn("Configured drawdown alerts", page)
+        self.assertIn('makeButton("Edit"', script)
+        self.assertIn('encryptRequest("list"', script)
+        self.assertIn("replace_recipient_id", script)
+        self.assertIn("replace_rule_id", script)
+        self.assertIn("write_encrypted_response", admin)
+        self.assertIn("Publish one-time encrypted admin response", workflow)
+        self.assertIn("Remove one-time encrypted admin response", workflow)
+        self.assertIn("RSA-OAEP", script)
+
+    def test_admin_can_send_chat_id_only_to_the_verified_telegram_account(self):
+        page = (ROOT / "stock-monitor" / "alert-admin.html").read_text(encoding="utf-8")
+        script = (ROOT / "stock-monitor" / "alert-admin.js").read_text(encoding="utf-8")
+        workflow = (ROOT / ".github" / "workflows" / "stock-monitor-telegram-recipient.yml").read_text(encoding="utf-8")
+        self.assertIn('id="sendMyChatId"', page)
+        self.assertIn("revealChatId", script)
+        self.assertIn("sender.get(\"username\", \"\").lower() == \"jokwanwc\"", workflow)
+        self.assertIn("Your private Telegram chat ID is:", workflow)
+        self.assertIn("identifier is not printed in logs", workflow)
+
     def test_successful_price_checks_dispatch_alerts_without_blocking_checker(self):
         alert_workflow = (ROOT / ".github" / "workflows" / "stock-monitor-telegram-alerts.yml").read_text(encoding="utf-8")
         stock_workflow = (ROOT / ".github" / "workflows" / "stock-monitor.yml").read_text(encoding="utf-8")
