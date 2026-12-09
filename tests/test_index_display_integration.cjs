@@ -54,6 +54,7 @@ test('monitor page labels overnight, pre-market, post-market and regular quote t
  assert.match(ctx.quoteTimeLabel({price_as_of:timestamp,price_session:'OVERNIGHT'},'QQQ'),/^Overnight: .* (EST|EDT)$/);
  assert.match(ctx.quoteTimeLabel({price_as_of:timestamp,price_session:'PRE_MARKET'},'QQQ'),/^Pre-market Price · .* SGT$/);
  assert.match(ctx.quoteTimeLabel({price_as_of:timestamp,price_session:'POST_MARKET'},'QQQ'),/^Post-market Price · .* SGT$/);
- assert.match(ctx.quoteTimeLabel({price_as_of:timestamp,price_session:'REGULAR'},'QQQ'),/^Regular price · .* SGT$/);
+ assert.match(ctx.quoteTimeLabel({price_as_of:timestamp,price_retrieved_at:'2026-12-09T08:13:37Z',price_session:'REGULAR'},'QQQ'),/^Overnight: .* (EST|EDT)$/);
+ assert.match(ctx.quoteTimeLabel({price_as_of:timestamp,price_session:'REGULAR'},'D05.SI'),/^Regular price · .* SGT$/);
  assert.match(ctx.quoteTimeLabel({price_as_of:timestamp,refresh_error:true,price_session:'REGULAR'},'QQQ'),/^Refresh failed · .* SGT$/);
 });
