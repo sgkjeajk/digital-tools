@@ -127,6 +127,11 @@ function quoteTimeLabel(q,ticker){
   const easternTime=Number.isNaN(date.getTime())?sg(q.price_as_of):new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true,timeZoneName:'short'}).format(date);
   return 'Overnight: '+easternTime;
  }
+ if(q.price_session==='REGULAR'&&!String(ticker||'').toUpperCase().endsWith('.SI')){
+  const date=new Date(q.price_retrieved_at||q.price_as_of);
+  const easternTime=Number.isNaN(date.getTime())?sg(q.price_retrieved_at||q.price_as_of):new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true,timeZoneName:'short'}).format(date);
+  return 'Overnight: '+easternTime;
+ }
  if(q.price_session==='PRE_MARKET')return 'Pre-market Price · '+sg(q.price_as_of);
  if(q.price_session==='POST_MARKET')return 'Post-market Price · '+sg(q.price_as_of);
  return 'Regular price · '+sg(q.price_as_of);
