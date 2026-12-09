@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - dev/stock-monitor-telegram-alerts-20261208
+      - dev/telegram-alert-admin-list-20261209
   workflow_dispatch:
 permissions:
   contents: read
