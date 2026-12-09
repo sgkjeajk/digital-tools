@@ -207,7 +207,7 @@ jobs:
             fi
           fi
       - name: Dispatch Telegram alerts after a successful price check
-        if: success() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.lookupTicker == ''))
+        if: success() && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.lookupTicker == ''))
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
