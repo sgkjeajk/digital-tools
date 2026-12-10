@@ -89,7 +89,7 @@ function renderLists(){
   if(!rules.length)addEmpty(ruleList,"No percentage alerts are configured yet.");
   for(const row of rules){
     const item=document.createElement("div");item.className="list-row";
-    const details=document.createElement("p");details.textContent=row.rule_id+" · "+row.ticker+" · "+row.threshold_pct+"% · Recipients: "+row.recipient_ids.join(", ")+" · "+(row.enabled==="Y"?"Enabled":"Disabled");
+    const details=document.createElement("p");details.textContent=row.rule_id+" · "+row.ticker+" · drawdown "+row.threshold_pct+"% · Recipients: "+row.recipient_ids.join(", ")+" · "+(row.enabled==="Y"?"Enabled":"Disabled");
     item.append(details,makeButton("Edit",()=>editRule(row)));ruleList.appendChild(item);
   }
 }
@@ -159,7 +159,7 @@ $("saveRecipient").onclick=()=>run($("saveRecipient"),async()=>{
 $("cancelRecipientEdit").onclick=clearRecipientEdit;
 $("saveRule").onclick=()=>run($("saveRule"),async()=>{
   const threshold=Number($("threshold").value);
-  if(!Number.isFinite(threshold)||threshold<=-100||threshold>=100||threshold===0)throw new Error("Enter a threshold greater than -100 and less than 100; use a negative value for drawdown or a positive value for gains.");
+  if(!Number.isFinite(threshold)||threshold<=-100||threshold>=0)throw new Error("Enter a negative drawdown threshold greater than -100%.");
   const recipient_ids=$("recipientIds").value.split(",").map(value=>value.trim()).filter(Boolean).map(value=>recipients.find(row=>row.recipient_id.toLowerCase()===value.toLowerCase())?.recipient_id||value);
   await saveAndRefresh("rule",{
     rule_id:$("ruleId").value.trim(),ticker:$("ticker").value.trim().toUpperCase(),threshold_pct:threshold,

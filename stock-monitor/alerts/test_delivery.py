@@ -1,16 +1,24 @@
+import datetime as dt
+import json
 import os
 import tempfile
 import unittest
+from io import BytesIO
+from urllib.error import URLError
+from unittest import mock
 from cryptography.fernet import Fernet
-from delivery import process
+from delivery import process, send
 from private_store import save, load
+
 
 class DeliveryTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.path = os.path.join(self.tmp.name, "private-state.enc")
         self.previous_key = os.environ.get("STOCK_MONITOR_STATE_KEY")
+        self.previous_token = os.environ.get("TELEGRAM_BOT_TOKEN")
         os.environ["STOCK_MONITOR_STATE_KEY"] = Fernet.generate_key().decode("ascii")
+        os.environ["TELEGRAM_BOT_TOKEN"] = "test-token"
         save(self.path, {
             "recipients": [
                 {"recipient_id": "one", "chat_id": 101, "enabled": "Y"},
@@ -25,20 +33,20 @@ class DeliveryTests(unittest.TestCase):
         })
 
     def tearDown(self):
-        if self.previous_key is None:
-            os.environ.pop("STOCK_MONITOR_STATE_KEY", None)
-        else:
-            os.environ["STOCK_MONITOR_STATE_KEY"] = self.previous_key
+        for name, value in (("STOCK_MONITOR_STATE_KEY", self.previous_key),
+                            ("TELEGRAM_BOT_TOKEN", self.previous_token)):
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
         self.tmp.cleanup()
 
-    def test_multiple_recipients_and_rerun_suppression(self):
+    def test_multiple_recipients_and_rerun_suppression_at_equality(self):
         calls = []
         def sender(chat, message):
             calls.append((chat, message))
             return len(calls)
-        snapshot = {"instruments": [{
-            "ticker": "D05.SI", "ath": 100, "current_price": 92,
-        }]}
+        snapshot = {"instruments": [{"ticker": "D05.SI", "ath": 100, "current_price": 92}]}
         self.assertEqual(process(snapshot, self.path, sender), 2)
         self.assertEqual([x[0] for x in calls], [101, 202])
         self.assertIn("drawdown -8.00%", calls[0][1])
@@ -48,35 +56,31 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(state["notifications"]["dbs-alert:one"]["status"], "sent")
         self.assertEqual(state["notifications"]["dbs-alert:two"]["status"], "sent")
 
-    def test_positive_threshold_sends_gain_wording(self):
-        state = load(self.path)
-        state["rules"][0]["threshold_pct"] = 5
-        save(self.path, state)
+    def test_failed_delivery_is_reported_and_retried_after_expiry(self):
         calls = []
-        snapshot = {"instruments": [{
-            "ticker": "D05.SI", "ath": 100, "current_price": 105,
-            "current_pct_change": 5,
-        }]}
-        self.assertEqual(process(snapshot, self.path, lambda chat, message: calls.append(message) or 31), 2)
-        self.assertIn("current change +5.00% (threshold +5.00%)", calls[0])
-        self.assertNotIn("drawdown", calls[0])
-
-    def test_ambiguous_delivery_is_not_retried(self):
-        calls = []
-        def sender(chat, message):
+        def fail_first_recipient(chat, message):
             calls.append(chat)
-            if chat == 101:
+            if chat == 101 and calls.count(chat) == 1:
                 raise TimeoutError("test timeout")
-            return 22
-        snapshot = {"instruments": [{
-            "ticker": "D05.SI", "ath": 100, "current_price": 90,
-        }]}
-        self.assertEqual(process(snapshot, self.path, sender), 1)
-        self.assertEqual(process(snapshot, self.path, sender), 0)
+            return len(calls)
+        snapshot = {"instruments": [{"ticker": "D05.SI", "ath": 100, "current_price": 90}]}
+        start = dt.datetime(2026, 12, 10, tzinfo=dt.timezone.utc)
+        with self.assertRaisesRegex(RuntimeError, "did not confirm 1 alert delivery"):
+            process(snapshot, self.path, fail_first_recipient, now=start)
         self.assertEqual(calls, [101, 202])
-        state = load(self.path)
-        self.assertEqual(state["notifications"]["dbs-alert:one"]["status"], "pending")
-        self.assertEqual(state["notifications"]["dbs-alert:two"]["status"], "sent")
+        self.assertEqual(process(snapshot, self.path, fail_first_recipient,
+                                 now=start + dt.timedelta(minutes=16)), 1)
+        self.assertEqual(process(snapshot, self.path, fail_first_recipient,
+                                 now=start + dt.timedelta(minutes=17)), 0)
+        self.assertEqual(calls, [101, 202, 101])
+
+    def test_sender_retries_transient_network_error_and_requires_telegram_ok(self):
+        replies = [URLError("temporary network failure"),
+                   BytesIO(json.dumps({"ok": True, "result": {"message_id": 55}}).encode())]
+        with mock.patch("delivery.urllib.request.urlopen", side_effect=replies):
+            with mock.patch("delivery.time.sleep"):
+                self.assertEqual(send(101, "test alert"), 55)
+
 
 if __name__ == "__main__":
     unittest.main()
