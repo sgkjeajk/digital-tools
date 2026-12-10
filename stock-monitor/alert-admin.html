@@ -25,7 +25,7 @@ button:disabled{opacity:.55;cursor:wait}
 </head>
 <body>
 <h1>Telegram stock alert administration</h1>
-<p class="note">Manage private recipients and drawdown rules for the stock monitor. Details are encrypted in this browser before being sent to GitHub Actions; saved state is encrypted at rest. Your GitHub token stays in this tab’s memory and is cleared if you reload or disconnect.</p>
+<p class="note">Manage private recipients and signed percentage alerts. Negative thresholds watch drawdown from the all-time high; positive thresholds watch current percentage change. Details are encrypted in this browser before being sent to GitHub Actions; saved state is encrypted at rest. Your GitHub token stays in this tab’s memory and is cleared if you reload or disconnect.</p>
 <section class="panel">
 <h2>Connect GitHub</h2>
 <label for="ghToken">GitHub token with Actions write access to sgkjeajk/digital-tools</label>
@@ -48,7 +48,7 @@ button:disabled{opacity:.55;cursor:wait}
 <div id="recipientList" class="list" aria-live="polite"><p class="empty">Connect to GitHub, then load the saved configuration.</p></div>
 </section>
 <section class="panel">
-<h2>Configured drawdown alerts</h2>
+<h2>Configured percentage alerts</h2>
 <div id="ruleList" class="list" aria-live="polite"><p class="empty">Load the saved configuration to view alerts.</p></div>
 </section>
 <section class="panel">
@@ -61,11 +61,11 @@ button:disabled{opacity:.55;cursor:wait}
 <button id="saveRecipient" type="button">Save recipient</button><button id="cancelRecipientEdit" class="secondary" type="button" hidden>Cancel edit</button>
 </section>
 <section class="panel">
-<h2>Save or update a drawdown alert</h2>
+<h2>Save or update a percentage alert</h2>
 <div class="grid">
 <div><label for="ruleId">Alert label</label><input id="ruleId" maxlength="64" autocomplete="off" placeholder="For example, DBS-family1"></div>
 <div><label for="ticker">Ticker</label><input id="ticker" maxlength="32" autocomplete="off" placeholder="For example, D05.SI"></div>
-<div><label for="threshold">Drawdown threshold (%)</label><input id="threshold" type="number" min="-99.99" max="-0.01" step="0.01" placeholder="-8"></div>
+<div><label for="threshold">Alert threshold (%)</label><input id="threshold" type="number" min="-99.99" max="99.99" step="0.01" placeholder="-8 or +5"></div>
 <div><label for="recipientIds">Recipient labels (comma separated)</label><input id="recipientIds" autocomplete="off" placeholder="family1,family2"></div>
 </div>
 <label for="ruleEnabled">Alert status</label><select id="ruleEnabled"><option value="Y">Enabled</option><option value="N">Disabled</option></select>
@@ -78,6 +78,6 @@ button:disabled{opacity:.55;cursor:wait}
 <p id="status" class="status" role="status" aria-live="polite"></p>
 </section>
 <p class="note"><a href="index.html">Back to Stock Monitor</a> · <a href="../index.html">Digital Tools</a></p>
-<script src="alert-admin.js?v=20261210-1927"></script>
+<script src="alert-admin.js?v=20261210-2014"></script>
 </body>
 </html>
