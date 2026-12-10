@@ -34,6 +34,10 @@ class AdminPageContractTests(unittest.TestCase):
         self.assertIn("write_encrypted_response", admin)
         self.assertIn("Publish one-time encrypted admin response", workflow)
         self.assertIn("Remove one-time encrypted admin response", workflow)
+        self.assertIn("Remove expired one-time encrypted admin response branches", workflow)
+        self.assertIn("if: github.event_name == 'schedule'", workflow)
+        self.assertNotIn("cleanupResponse", script)
+        self.assertNotIn("Temporary encrypted response cleanup", script)
         self.assertIn("RSA-OAEP", script)
 
     def test_admin_can_send_chat_id_only_to_the_verified_telegram_account(self):
