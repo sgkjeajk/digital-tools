@@ -1,4 +1,5 @@
 name: Stock Monitor Telegram alerts
+run-name: Telegram alert ${{ inputs.operation }} ${{ inputs.requestId }}
 on:
   workflow_dispatch:
     inputs:
