@@ -10,7 +10,8 @@ from delivery import send
 from private_store import load
 from recipient_registry import validate_recipients
 
-state = load(ROOT / "stock-monitor" / "alerts" / "private-state.enc")
+state_path = Path(os.environ.get("STOCK_MONITOR_PRIVATE_STATE_PATH", ROOT / "stock-monitor" / "alerts" / "private-state.enc"))
+state = load(state_path)
 recipients = validate_recipients(state.get("recipients", []))
 enabled = [(label, recipient["chat_id"]) for label, recipient in recipients.items()
            if recipient.get("enabled") == "Y"]
