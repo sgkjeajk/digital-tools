@@ -44,10 +44,17 @@ def process(snapshot, path, sender=send):
                 save(path, state)
             if decision is None:
                 continue
-            message = ("{ticker}: drawdown {drawdown_pct:.2f}%\n"
-                       "Current price: {current_price:.4f}\n"
-                       "Alert threshold price: {threshold_price:.4f}").format(
-                           ticker=rule["ticker"], **decision)
+            if decision["direction"] == "drawdown":
+                message = ("{ticker}: drawdown {observed_pct:.2f}% "
+                           "(threshold {threshold_pct:.2f}%)\n"
+                           "Current price: {current_price:.4f}\n"
+                           "Alert threshold price: {threshold_price:.4f}").format(
+                               ticker=rule["ticker"], **decision)
+            else:
+                message = ("{ticker}: current change {observed_pct:+.2f}% "
+                           "(threshold {threshold_pct:+.2f}%)\n"
+                           "Current price: {current_price:.4f}").format(
+                               ticker=rule["ticker"], **decision)
             try:
                 message_id = sender(chat, message)
             except Exception:
