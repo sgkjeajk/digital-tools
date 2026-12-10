@@ -14,7 +14,7 @@ state_path = Path(os.environ.get("STOCK_MONITOR_PRIVATE_STATE_PATH", ROOT / "sto
 state = load(state_path)
 recipients = validate_recipients(state.get("recipients", []))
 enabled = [(label, recipient["chat_id"]) for label, recipient in recipients.items()
-           if recipient.get("enabled") == "Y"]
+           if recipient.get("enabled") is True]
 if not enabled:
     raise SystemExit("No enabled Telegram recipients are configured.")
 
