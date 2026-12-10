@@ -52,6 +52,8 @@ class AdminPageContractTests(unittest.TestCase):
         self.assertIn("inputs.operation == 'deliver'", alert_workflow)
         self.assertIn("inputs.runStartedAt", alert_workflow)
         self.assertIn('"operation": "deliver"', stock_workflow)
+        self.assertIn("if: always() && (inputs.operation == 'admin' || inputs.operation == 'deliver')", alert_workflow)
+        self.assertIn("git add stock-monitor/alerts/private-state.enc", alert_workflow)
         self.assertIn('"runStartedAt": snapshot["last_check_completed_at"]', stock_workflow)
         self.assertIn("Stock monitor checker cycle", stock_workflow)
         self.assertIn("Telegram alerts queued for successful cycle", stock_workflow)
