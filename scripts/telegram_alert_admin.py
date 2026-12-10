@@ -76,8 +76,13 @@ def upsert_rule(state, data):
     if not isinstance(recipient_ids, list) or not recipient_ids or not all(isinstance(x, str) for x in recipient_ids):
         raise ValueError("Select at least one recipient")
     registry = validate_recipients(state["recipients"])
-    if any(rid not in registry for rid in recipient_ids) or len(set(recipient_ids)) != len(recipient_ids):
-        raise ValueError("Unknown or duplicate recipient")
+    canonical = {rid.casefold(): rid for rid in registry}
+    try:
+        recipient_ids = [canonical[rid.casefold()] for rid in recipient_ids]
+    except KeyError as exc:
+        raise ValueError("Unknown recipient label") from exc
+    if len(set(recipient_ids)) != len(recipient_ids):
+        raise ValueError("Duplicate recipient")
     if enabled not in ("Y", "N"):
         raise ValueError("Invalid alert status")
     row = {"rule_id": rule_id, "ticker": ticker, "threshold_pct": float(threshold),
