@@ -86,7 +86,7 @@ function renderLists(){
     const details=document.createElement("p");details.textContent=row.recipient_id+" · Chat ID "+row.chat_id+" · "+(row.enabled==="Y"?"Enabled":"Disabled");
     item.append(details,makeButton("Edit",()=>editRecipient(row)));recipientList.appendChild(item);
   }
-  if(!rules.length)addEmpty(ruleList,"No drawdown alerts are configured yet.");
+  if(!rules.length)addEmpty(ruleList,"No percentage alerts are configured yet.");
   for(const row of rules){
     const item=document.createElement("div");item.className="list-row";
     const details=document.createElement("p");details.textContent=row.rule_id+" · "+row.ticker+" · "+row.threshold_pct+"% · Recipients: "+row.recipient_ids.join(", ")+" · "+(row.enabled==="Y"?"Enabled":"Disabled");
@@ -158,9 +158,11 @@ $("saveRecipient").onclick=()=>run($("saveRecipient"),async()=>{
 });
 $("cancelRecipientEdit").onclick=clearRecipientEdit;
 $("saveRule").onclick=()=>run($("saveRule"),async()=>{
+  const threshold=Number($("threshold").value);
+  if(!Number.isFinite(threshold)||threshold<=-100||threshold>=100||threshold===0)throw new Error("Enter a threshold greater than -100 and less than 100; use a negative value for drawdown or a positive value for gains.");
   const recipient_ids=$("recipientIds").value.split(",").map(value=>value.trim()).filter(Boolean).map(value=>recipients.find(row=>row.recipient_id.toLowerCase()===value.toLowerCase())?.recipient_id||value);
   await saveAndRefresh("rule",{
-    rule_id:$("ruleId").value.trim(),ticker:$("ticker").value.trim().toUpperCase(),threshold_pct:Number($("threshold").value),
+    rule_id:$("ruleId").value.trim(),ticker:$("ticker").value.trim().toUpperCase(),threshold_pct:threshold,
     recipient_ids,enabled:$("ruleEnabled").value,replace_rule_id:editingRuleId
   },"Alert saved; the configured list is up to date.");
   clearRuleEdit();
