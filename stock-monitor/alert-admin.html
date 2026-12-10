@@ -65,7 +65,7 @@ button:disabled{opacity:.55;cursor:wait}
 <div class="grid">
 <div><label for="ruleId">Alert label</label><input id="ruleId" maxlength="64" autocomplete="off" placeholder="For example, DBS-family1"></div>
 <div><label for="ticker">Ticker</label><input id="ticker" maxlength="32" autocomplete="off" placeholder="For example, D05.SI"></div>
-<div><label for="threshold">Drawdown threshold (%)</label><input id="threshold" type="number" min="-99.99" max="99.99" step="0.01" placeholder="-8"></div>
+<div><label for="threshold">Drawdown threshold (%)</label><input id="threshold" type="number" min="-99.99" max="-0.01" step="0.01" placeholder="-8"></div>
 <div><label for="recipientIds">Recipient labels (comma separated)</label><input id="recipientIds" autocomplete="off" placeholder="family1,family2"></div>
 </div>
 <label for="ruleEnabled">Alert status</label><select id="ruleEnabled"><option value="Y">Enabled</option><option value="N">Disabled</option></select>
@@ -78,6 +78,6 @@ button:disabled{opacity:.55;cursor:wait}
 <p id="status" class="status" role="status" aria-live="polite"></p>
 </section>
 <p class="note"><a href="index.html">Back to Stock Monitor</a> · <a href="../index.html">Digital Tools</a></p>
-<script src="alert-admin.js?v=20261210-2014"></script>
+<script src="alert-admin.js?v=20261210-2211-negative-drawdown"></script>
 </body>
 </html>
