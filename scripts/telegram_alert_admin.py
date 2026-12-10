@@ -71,8 +71,9 @@ def upsert_rule(state, data):
     if not isinstance(ticker, str) or not ticker or len(ticker) > 32:
         raise ValueError("Invalid ticker")
     ticker = ticker.strip().upper()
-    if type(threshold) not in (int, float) or not -100 < float(threshold) < 0:
-        raise ValueError("Threshold must be a percentage between -100 and 0")
+    if (type(threshold) not in (int, float) or not -100 < float(threshold) < 100
+            or float(threshold) == 0):
+        raise ValueError("Threshold must be between -100 and 100, and cannot be zero")
     if not isinstance(recipient_ids, list) or not recipient_ids or not all(isinstance(x, str) for x in recipient_ids):
         raise ValueError("Select at least one recipient")
     registry = validate_recipients(state["recipients"])
