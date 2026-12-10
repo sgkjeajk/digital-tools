@@ -61,6 +61,8 @@ class AdminPageContractTests(unittest.TestCase):
         self.assertIn('"runStartedAt": snapshot["last_check_completed_at"]', stock_workflow)
         self.assertIn("Stock monitor checker cycle", stock_workflow)
         self.assertIn("Telegram alerts queued for successful cycle", stock_workflow)
+        self.assertIn("for attempt in range(1, 4)", stock_workflow)
+        self.assertIn("time.sleep(delay)", stock_workflow)
         self.assertIn("Telegram alert dispatch failed; price refresh remains successful", stock_workflow)
         self.assertIn('if [ "$TRIGGER_EVENT" = "push" ]; then', stock_workflow)
 
