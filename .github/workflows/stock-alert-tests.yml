@@ -5,6 +5,7 @@ on:
       - main
       - dev/stock-monitor-telegram-alerts-20261208
       - dev/stock-monitor-telegram-alerts-20261210
+      - dev/telegram-admin-cleanup-20261210
       - dev/telegram-alert-admin-list-20261209
     paths:
       - 'stock-monitor/alerts/**'
