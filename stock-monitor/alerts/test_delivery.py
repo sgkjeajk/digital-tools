@@ -48,6 +48,19 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(state["notifications"]["dbs-alert:one"]["status"], "sent")
         self.assertEqual(state["notifications"]["dbs-alert:two"]["status"], "sent")
 
+    def test_positive_threshold_sends_gain_wording(self):
+        state = load(self.path)
+        state["rules"][0]["threshold_pct"] = 5
+        save(self.path, state)
+        calls = []
+        snapshot = {"instruments": [{
+            "ticker": "D05.SI", "ath": 100, "current_price": 105,
+            "current_pct_change": 5,
+        }]}
+        self.assertEqual(process(snapshot, self.path, lambda chat, message: calls.append(message) or 31), 2)
+        self.assertIn("current change +5.00% (threshold +5.00%)", calls[0])
+        self.assertNotIn("drawdown", calls[0])
+
     def test_ambiguous_delivery_is_not_retried(self):
         calls = []
         def sender(chat, message):
