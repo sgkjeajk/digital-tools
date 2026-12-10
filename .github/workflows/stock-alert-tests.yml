@@ -2,8 +2,15 @@ name: Stock alert tests
 on:
   push:
     branches:
+      - main
       - dev/stock-monitor-telegram-alerts-20261208
       - dev/telegram-alert-admin-list-20261209
+    paths:
+      - 'stock-monitor/alerts/**'
+      - 'scripts/telegram_alert_admin.py'
+      - 'stock-monitor/alert-admin.html'
+      - 'stock-monitor/alert-admin.js'
+      - '.github/workflows/stock-alert-tests.yml'
   workflow_dispatch:
 permissions:
   contents: read
