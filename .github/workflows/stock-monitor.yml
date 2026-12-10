@@ -212,12 +212,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          RUN_STARTED_AT: ${{ github.run_started_at }}
         run: |
           python - <<'PY'
           import json
           import os
           import urllib.request
+
+          with open("market-data.json", encoding="utf-8") as source:
+              snapshot = json.load(source)
+          if snapshot.get("last_check_status") != "prices_refreshed":
+              raise SystemExit("Telegram alert dispatch skipped: current price snapshot is not successful.")
+          snapshot_completed_at = snapshot.get("last_check_completed_at")
+          if not snapshot_completed_at:
+              raise SystemExit("Telegram alert dispatch skipped: current price snapshot has no completion time.")
 
           repo = os.environ["REPO"]
           url = f"https://api.github.com/repos/{repo}/actions/workflows/stock-monitor-telegram-alerts.yml/dispatches"
@@ -225,7 +232,7 @@ jobs:
               "ref": "main",
               "inputs": {
                   "operation": "deliver",
-                  "runStartedAt": os.environ["RUN_STARTED_AT"],
+                  "runStartedAt": snapshot_completed_at,
               },
           }
           request = urllib.request.Request(
