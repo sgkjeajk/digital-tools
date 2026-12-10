@@ -26,6 +26,7 @@ class AdminPageContractTests(unittest.TestCase):
         self.assertIn("Configured drawdown alerts", page)
         self.assertIn("falls to or below", page)
         self.assertNotIn("positive thresholds", page)
+        self.assertIn('max="-0.01"', page)
         self.assertIn('makeButton("Edit"', script)
         self.assertIn('encryptRequest("list"', script)
         self.assertIn("replace_recipient_id", script)
