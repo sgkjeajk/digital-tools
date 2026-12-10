@@ -65,13 +65,6 @@ async function waitForResponse(id,privateKey){
   }
   throw new Error("GitHub Actions has not returned the saved list yet. Wait a little, then load it again.");
 }
-async function cleanupResponse(id){
-  const response=await fetch("https://api.github.com/repos/"+owner+"/"+repo+"/actions/workflows/"+workflow+"/dispatches",{
-    method:"POST",headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},
-    body:JSON.stringify({ref:"main",inputs:{operation:"cleanup",requestId:id}})
-  });
-  return response.status===204;
-}
 function setState(state){recipients=Array.isArray(state.recipients)?state.recipients:[];rules=Array.isArray(state.rules)?state.rules:[];renderLists();}
 function makeButton(label,onClick){
   const button=document.createElement("button");button.type="button";button.className="secondary";button.textContent=label;button.addEventListener("click",onClick);return button;
@@ -118,8 +111,7 @@ async function saveAndRefresh(operation,data,successMessage){
   await waitForRun(id);
   const state=await waitForResponse(id,session.privateKey);
   setState(state);
-  const cleaned=await cleanupResponse(id);
-  tell(cleaned?successMessage:successMessage+" Temporary encrypted response cleanup was not queued; the saved settings are still updated.",true);
+  tell(successMessage,true);
 }
 async function run(button,work){
   button.disabled=true;
@@ -146,8 +138,7 @@ $("refreshConfig").onclick=()=>run($("refreshConfig"),async()=>{
   tell("Request submitted securely. Checking GitHub Actions…",true);
   await waitForRun(id);
   setState(await waitForResponse(id,session.privateKey));
-  const cleaned=await cleanupResponse(id);
-  tell(cleaned?"Saved recipients and alerts loaded.":"Saved list loaded. Temporary encrypted response cleanup is still pending.",true);
+  tell("Saved recipients and alerts loaded.",true);
 });
 $("saveRecipient").onclick=()=>run($("saveRecipient"),async()=>{
   await saveAndRefresh("recipient",{

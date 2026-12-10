@@ -1,6 +1,8 @@
 name: Stock Monitor Telegram alerts
 run-name: Telegram alert ${{ inputs.operation }} ${{ inputs.requestId }}
 on:
+  schedule:
+    - cron: '17 17 * * *'
   workflow_dispatch:
     inputs:
       operation:
@@ -84,6 +86,18 @@ jobs:
           git add stock-monitor/alerts/admin-state-response.json
           git commit -m 'Publish temporary encrypted Telegram admin response'
           git push origin HEAD:"$RESPONSE_BRANCH"
+      - name: Remove expired one-time encrypted admin response branches
+        if: github.event_name == 'schedule'
+        run: |
+          cutoff=$(($(date +%s) - 86400))
+          git fetch --quiet origin '+refs/heads/admin-response-*:refs/remotes/origin/admin-response-*' || true
+          for ref in $(git for-each-ref --format='%(refname)' refs/remotes/origin/admin-response-); do
+            branch="${ref#refs/remotes/origin/}"
+            created=$(git show -s --format=%ct "$ref")
+            if [ "$created" -lt "$cutoff" ]; then
+              git push origin --delete "$branch" || echo "Response branch $branch was already removed."
+            fi
+          done
       - name: Remove one-time encrypted admin response
         if: inputs.operation == 'cleanup'
         env:
