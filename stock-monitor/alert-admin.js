@@ -25,6 +25,23 @@ async function encryptRequest(operation,data,request_id){
   });
   if(response.status!==204)throw new Error("GitHub rejected the request (HTTP "+response.status+"). Check the token’s Actions write access.");
 }
+async function waitForRun(id){
+  const expected="Telegram alert admin "+id;
+  const url="https://api.github.com/repos/"+owner+"/"+repo+"/actions/workflows/"+workflow+"/runs?per_page=20";
+  for(let attempt=0;attempt<45;attempt++){
+    requireToken();
+    const response=await fetch(url,{headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"}});
+    if(!response.ok)throw new Error("Could not check the save workflow (HTTP "+response.status+").");
+    const payload=await response.json();
+    const run=(payload.workflow_runs||[]).find(item=>item.display_title===expected);
+    if(run&&run.status==="completed"){
+      if(run.conclusion==="success")return run;
+      throw new Error("GitHub Actions could not save this alert ("+(run.conclusion||"failed")+"). Open the run: "+run.html_url);
+    }
+    await new Promise(resolve=>setTimeout(resolve,1500));
+  }
+  throw new Error("GitHub Actions is still processing this save. Check the Telegram alerts workflow, then load the saved list.");
+}
 async function createResponseSession(){
   const pair=await crypto.subtle.generateKey({name:"RSA-OAEP",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["encrypt","decrypt"]);
   const spki=await crypto.subtle.exportKey("spki",pair.publicKey);
@@ -32,7 +49,7 @@ async function createResponseSession(){
 }
 async function waitForResponse(id,privateKey){
   const url="https://api.github.com/repos/"+owner+"/"+repo+"/contents/stock-monitor/alerts/admin-state-response.json?ref=admin-response-"+id;
-  for(let attempt=0;attempt<60;attempt++){
+  for(let attempt=0;attempt<12;attempt++){
     requireToken();
     const response=await fetch(url,{headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"}});
     if(response.ok){
@@ -44,7 +61,7 @@ async function waitForResponse(id,privateKey){
       return JSON.parse(new TextDecoder().decode(clear));
     }
     if(response.status!==404)throw new Error("Could not load the encrypted saved list (HTTP "+response.status+").");
-    await new Promise(resolve=>setTimeout(resolve,2000));
+    await new Promise(resolve=>setTimeout(resolve,1000));
   }
   throw new Error("GitHub Actions has not returned the saved list yet. Wait a little, then load it again.");
 }
@@ -97,7 +114,8 @@ async function saveAndRefresh(operation,data,successMessage){
   const id=requestId(),session=await createResponseSession();
   data.response_public_key=session.publicKey;
   await encryptRequest(operation,data,id);
-  tell("Request submitted securely. Waiting for GitHub Actions to save and return the updated list…",true);
+  tell("Request submitted securely. Checking GitHub Actions…",true);
+  await waitForRun(id);
   const state=await waitForResponse(id,session.privateKey);
   setState(state);
   const cleaned=await cleanupResponse(id);
@@ -125,7 +143,8 @@ $("disconnect").onclick=()=>{
 $("refreshConfig").onclick=()=>run($("refreshConfig"),async()=>{
   const id=requestId(),session=await createResponseSession();
   await encryptRequest("list",{response_public_key:session.publicKey},id);
-  tell("Request submitted securely. Loading your saved configuration…",true);
+  tell("Request submitted securely. Checking GitHub Actions…",true);
+  await waitForRun(id);
   setState(await waitForResponse(id,session.privateKey));
   const cleaned=await cleanupResponse(id);
   tell(cleaned?"Saved recipients and alerts loaded.":"Saved list loaded. Temporary encrypted response cleanup is still pending.",true);
@@ -139,7 +158,7 @@ $("saveRecipient").onclick=()=>run($("saveRecipient"),async()=>{
 });
 $("cancelRecipientEdit").onclick=clearRecipientEdit;
 $("saveRule").onclick=()=>run($("saveRule"),async()=>{
-  const recipient_ids=$("recipientIds").value.split(",").map(value=>value.trim()).filter(Boolean);
+  const recipient_ids=$("recipientIds").value.split(",").map(value=>value.trim()).filter(Boolean).map(value=>recipients.find(row=>row.recipient_id.toLowerCase()===value.toLowerCase())?.recipient_id||value);
   await saveAndRefresh("rule",{
     rule_id:$("ruleId").value.trim(),ticker:$("ticker").value.trim().toUpperCase(),threshold_pct:Number($("threshold").value),
     recipient_ids,enabled:$("ruleEnabled").value,replace_rule_id:editingRuleId
@@ -164,6 +183,8 @@ $("sendMyChatId").onclick=async()=>{
 $("testAll").onclick=()=>run($("testAll"),async()=>{
   const id=requestId();
   await encryptRequest("test_all",{},id);
-  tell("Test request submitted. Check GitHub Actions and Telegram for the result.",true);
+  tell("Test request submitted. Checking GitHub Actions…",true);
+  await waitForRun(id);
+  tell("Test delivery completed successfully.",true);
 });
 })();
