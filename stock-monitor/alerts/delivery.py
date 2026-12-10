@@ -1,22 +1,56 @@
 import json
 import os
+import time
+import urllib.error
 import urllib.request
 from notification_state import prepare, mark_sent
 from recipient_registry import validate_recipients, route_all
 from private_store import load, save
 
-def send(chat, message):
-    token = os.environ["TELEGRAM_BOT_TOKEN"]
-    req = urllib.request.Request("https://api.telegram.org/bot"+token+"/sendMessage",
-        data=json.dumps({"chat_id":chat,"text":message}).encode(),
-        headers={"Content-Type":"application/json"})
-    with urllib.request.urlopen(req, timeout=15) as response:
-        result = json.load(response)
-    if not result.get("ok"):
-        raise RuntimeError("Telegram delivery rejected")
-    return result["result"]["message_id"]
+RETRYABLE_HTTP_CODES = {429, 500, 502, 503, 504}
 
-def process(snapshot, path, sender=send):
+
+def send(chat, message, attempts=3):
+    """Send through Telegram and return its message ID only after API confirmation."""
+    token = os.environ["TELEGRAM_BOT_TOKEN"]
+    url = "https://api.telegram.org/bot" + token + "/sendMessage"
+    last_error = None
+    for attempt in range(attempts):
+        try:
+            req = urllib.request.Request(
+                url,
+                data=json.dumps({"chat_id": chat, "text": message}).encode(),
+                headers={"Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(req, timeout=15) as response:
+                result = json.load(response)
+            if result.get("ok"):
+                return result["result"]["message_id"]
+            error_code = result.get("error_code")
+            if error_code not in RETRYABLE_HTTP_CODES or attempt + 1 >= attempts:
+                raise RuntimeError("Telegram rejected the message (HTTP %s)." % error_code)
+            last_error = RuntimeError("Telegram temporary error (HTTP %s)." % error_code)
+            wait_seconds = result.get("parameters", {}).get("retry_after", 2 ** attempt)
+        except urllib.error.HTTPError as error:
+            last_error = error
+            if error.code not in RETRYABLE_HTTP_CODES or attempt + 1 >= attempts:
+                raise RuntimeError("Telegram rejected the message (HTTP %s)." % error.code) from None
+            wait_seconds = 2 ** attempt
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+            last_error = error
+            if attempt + 1 >= attempts:
+                break
+            wait_seconds = 2 ** attempt
+        except Exception as error:
+            last_error = error
+            if attempt + 1 >= attempts:
+                break
+            wait_seconds = 2 ** attempt
+        time.sleep(min(max(float(wait_seconds), 1), 10))
+    raise RuntimeError("Telegram did not confirm the message after %d attempt(s)." % attempts) from last_error
+
+
+def process(snapshot, path, sender=send, now=None):
     # The alert workflow must serialize writers and persist reservations before delivery.
     state = load(path)
     registry = validate_recipients(state["recipients"])
@@ -25,6 +59,7 @@ def process(snapshot, path, sender=send):
     if len(ids) != len(set(ids)):
         raise ValueError("Duplicate rule identifiers")
     delivered = 0
+    failures = 0
     for rule in state["rules"]:
         quote = quotes.get(rule.get("ticker"))
         if quote is None:
@@ -38,29 +73,32 @@ def process(snapshot, path, sender=send):
                 continue
             notification_id = rule["rule_id"] + ":" + recipient_id
             before = json.dumps(state, sort_keys=True, separators=(",", ":"))
-            decision = prepare(state, rule, quote, notification_id)
+            decision = prepare(state, rule, quote, notification_id, now=now)
             after = json.dumps(state, sort_keys=True, separators=(",", ":"))
             if before != after:
                 save(path, state)
             if decision is None:
                 continue
-            if decision["direction"] == "drawdown":
-                message = ("{ticker}: drawdown {observed_pct:.2f}% "
-                           "(threshold {threshold_pct:.2f}%)\n"
-                           "Current price: {current_price:.4f}\n"
-                           "Alert threshold price: {threshold_price:.4f}").format(
-                               ticker=rule["ticker"], **decision)
-            else:
-                message = ("{ticker}: current change {observed_pct:+.2f}% "
-                           "(threshold {threshold_pct:+.2f}%)\n"
-                           "Current price: {current_price:.4f}").format(
-                               ticker=rule["ticker"], **decision)
+            message = (
+                "{ticker}: drawdown {observed_pct:.2f}% "
+                "(threshold {threshold_pct:.2f}%)\n"
+                "Current price: {current_price:.4f}\n"
+                "Alert threshold price: {threshold_price:.4f}"
+            ).format(ticker=rule["ticker"], **decision)
             try:
                 message_id = sender(chat, message)
-            except Exception:
-                print("Alert delivery unconfirmed; reservation retained.")
+            except Exception as error:
+                failures += 1
+                print("Telegram delivery unconfirmed for one recipient route (%s)." %
+                      type(error).__name__)
                 continue
             mark_sent(state, rule["rule_id"], message_id, notification_id)
             save(path, state)
             delivered += 1
+    if failures:
+        raise RuntimeError(
+            "Telegram did not confirm %d alert delivery route(s); %d message(s) were confirmed. "
+            "Failed reservations will become retryable after 15 minutes."
+            % (failures, delivered)
+        )
     return delivered
