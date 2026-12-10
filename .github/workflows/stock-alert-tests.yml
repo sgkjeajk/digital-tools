@@ -12,6 +12,7 @@ on:
       - 'stock-monitor/alert-admin.html'
       - 'stock-monitor/alert-admin.js'
       - '.github/workflows/stock-alert-tests.yml'
+      - '.github/workflows/stock-monitor-telegram-alerts.yml'
   workflow_dispatch:
 permissions:
   contents: read
