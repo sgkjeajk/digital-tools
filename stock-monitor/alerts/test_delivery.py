@@ -7,7 +7,7 @@ from io import BytesIO
 from urllib.error import URLError
 from unittest import mock
 from cryptography.fernet import Fernet
-from delivery import process, send
+from delivery import process, send, delete_message
 from private_store import save, load
 
 
@@ -50,13 +50,19 @@ class DeliveryTests(unittest.TestCase):
 
         snapshot = {"instruments": [{"ticker": "D05.SI", "ath": 100, "current_price": 92}]}
         self.assertEqual(process(snapshot, self.path, sender), 2)
-        self.assertEqual([x[0] for x in calls], [101, 202])
-        self.assertIn("drawdown -8.00%", calls[0][1])
-        self.assertEqual(process(snapshot, self.path, sender), 2)
         self.assertEqual([x[0] for x in calls], [101, 202, 101, 202])
+        self.assertIn("drawdown -8.00%", calls[0][1])
+        self.assertIn("drawdown -8.00%", calls[1][1])
+        self.assertEqual(calls[2][1], "━━━━━━━━━━━━━━━━━━━━")
+        self.assertEqual(calls[3][1], "━━━━━━━━━━━━━━━━━━━━")
+        self.assertEqual(process(snapshot, self.path, sender), 2)
+        self.assertEqual([x[0] for x in calls], [101, 202, 101, 202, 101, 202, 101, 202])
+        self.assertEqual(calls[6][1], "━━━━━━━━━━━━━━━━━━━━")
+        self.assertEqual(calls[7][1], "━━━━━━━━━━━━━━━━━━━━")
         state = load(self.path)
         self.assertEqual(state["notifications"]["dbs-alert:one"]["status"], "sent")
         self.assertEqual(state["notifications"]["dbs-alert:two"]["status"], "sent")
+        self.assertEqual(len(state["outgoing_messages"]), 12)
 
     def test_failed_delivery_is_reported_and_retried_after_expiry(self):
         calls = []
@@ -71,12 +77,20 @@ class DeliveryTests(unittest.TestCase):
         start = dt.datetime(2026, 12, 10, tzinfo=dt.timezone.utc)
         with self.assertRaisesRegex(RuntimeError, "did not confirm 1 alert delivery"):
             process(snapshot, self.path, fail_first_recipient, now=start)
-        self.assertEqual(calls, [101, 202])
+        self.assertEqual(calls, [101, 202, 202])
         self.assertEqual(process(snapshot, self.path, fail_first_recipient,
                                  now=start + dt.timedelta(minutes=16)), 2)
         self.assertEqual(process(snapshot, self.path, fail_first_recipient,
                                  now=start + dt.timedelta(minutes=17)), 2)
-        self.assertEqual(calls, [101, 202, 101, 202, 101, 202])
+        self.assertEqual(calls, [101, 202, 202, 101, 202, 101, 202, 101, 202])
+
+    def test_delete_message_confirms_telegram_success(self):
+        reply = BytesIO(json.dumps({"ok": True, "result": True}).encode())
+        with mock.patch("delivery.urllib.request.urlopen", return_value=reply) as urlopen:
+            self.assertTrue(delete_message(101, 55))
+        request = urlopen.call_args.args[0]
+        self.assertIn("/deleteMessage", request.full_url)
+        self.assertEqual(json.loads(request.data), {"chat_id": 101, "message_id": 55})
 
     def test_sender_retries_transient_network_error_and_requires_telegram_ok(self):
         replies = [URLError("temporary network failure"),
