@@ -10,10 +10,9 @@ on:
       - .github/workflows/stock-monitor.yml
       - .github/workflows/stock-monitor-watchdog.yml
   schedule:
-    # Strong launch windows: 12:07 am and 12:07 pm SGT. GitHub cron is
-    # best effort, so these may start late.
-    - cron: '7 4,16 * * *'
-    # Full historical highs: 08:23, 14:23 and 20:23 SGT, away from :00 load.
+    # Keep price checks on the existing 8-minute cadence; scheduled jobs do one fresh cycle.
+    - cron: '*/8 * * * *'
+    # Refresh full historical highs three times daily, away from :00 load.
     - cron: '23 0,6,12 * * *'
   workflow_dispatch:
     inputs:
@@ -105,8 +104,8 @@ jobs:
           if [ "$TRIGGER_EVENT" = "workflow_dispatch" ] && [ "${MANUAL_DIVIDENDS:-false}" = "true" ]; then
             run_count=1
           fi
-          # A code/config push gets one refresh; scheduled/manual runs keep the configured cycle count.
-          if [ "$TRIGGER_EVENT" = "push" ]; then
+          # Pushes and frequent scheduled checks each perform one fresh price cycle.
+          if [ "$TRIGGER_EVENT" = "push" ] || [ "$TRIGGER_EVENT" = "schedule" ]; then
             run_count=1
           fi
           if [ "${GITHUB_RUN_ID:-}" = "38573360802" ]; then
