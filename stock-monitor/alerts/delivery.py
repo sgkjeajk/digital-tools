@@ -1,3 +1,4 @@
+import html
 import json
 import os
 import time
@@ -20,7 +21,7 @@ def send(chat, message, attempts=3):
         try:
             req = urllib.request.Request(
                 url,
-                data=json.dumps({"chat_id": chat, "text": message}).encode(),
+                data=json.dumps({"chat_id": chat, "text": message, "parse_mode": "HTML"}).encode(),
                 headers={"Content-Type": "application/json"},
             )
             with urllib.request.urlopen(req, timeout=15) as response:
@@ -106,13 +107,19 @@ def process(snapshot, path, sender=send, now=None):
                 save(path, state)
             if decision is None:
                 continue
-            price_marker = "🟤" if decision.get("price_changed") else "⬛"
+            current_line = "Current price: {current_price:.4f}".format(**decision)
+            if decision.get("price_changed"):
+                current_line = "<b>" + current_line + "</b>"
             message = (
                 "{ticker}: drawdown {observed_pct:.2f}% "
                 "(threshold {threshold_pct:.2f}%)\n"
-                "{price_marker} Current price: {current_price:.4f}\n"
+                "{current_line}\n"
                 "Alert threshold price: {threshold_price:.4f}"
-            ).format(ticker=rule["ticker"], price_marker=price_marker, **decision)
+            ).format(
+                ticker=html.escape(str(rule["ticker"]), quote=False),
+                current_line=current_line,
+                **decision
+            )
             try:
                 message_id = sender(chat, message)
             except Exception as error:
