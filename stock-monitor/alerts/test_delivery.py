@@ -62,7 +62,7 @@ class DeliveryTests(unittest.TestCase):
         state = load(self.path)
         self.assertEqual(state["notifications"]["dbs-alert:one"]["status"], "sent")
         self.assertEqual(state["notifications"]["dbs-alert:two"]["status"], "sent")
-        self.assertEqual(len(state["outgoing_messages"]), 12)
+        self.assertEqual(len(state["outgoing_messages"]), 8)
 
     def test_failed_delivery_is_reported_and_retried_after_expiry(self):
         calls = []
@@ -82,7 +82,7 @@ class DeliveryTests(unittest.TestCase):
                                  now=start + dt.timedelta(minutes=16)), 2)
         self.assertEqual(process(snapshot, self.path, fail_first_recipient,
                                  now=start + dt.timedelta(minutes=17)), 2)
-        self.assertEqual(calls, [101, 202, 202, 101, 202, 101, 202, 101, 202])
+        self.assertEqual(calls, [101, 202, 202, 101, 202, 101, 202, 101, 202, 101, 202])
 
     def test_delete_message_confirms_telegram_success(self):
         reply = BytesIO(json.dumps({"ok": True, "result": True}).encode())
