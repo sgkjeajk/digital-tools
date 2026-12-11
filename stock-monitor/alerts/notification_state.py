@@ -17,18 +17,19 @@ def prepare(state, rule, quote, notification_id=None, now=None, cycle_id=None):
         return None
 
     if record.get("status") == "pending":
+        previous_price = record.get("last_sent_price")
         if cycle_id is not None and record.get("cycle_id") != str(cycle_id):
             records.pop(key, None)
             record = {}
-        previous_price = record.get("last_sent_price")
-        reserved_at = record.get("reserved_at")
-        try:
-            reserved_time = dt.datetime.fromisoformat(reserved_at.replace("Z", "+00:00"))
-        except (AttributeError, TypeError, ValueError):
-            reserved_time = current_time - PENDING_RETRY_AFTER
-        if current_time - reserved_time < PENDING_RETRY_AFTER:
-            return None
-        records.pop(key, None)
+        else:
+            reserved_at = record.get("reserved_at")
+            try:
+                reserved_time = dt.datetime.fromisoformat(reserved_at.replace("Z", "+00:00"))
+            except (AttributeError, TypeError, ValueError):
+                reserved_time = current_time - PENDING_RETRY_AFTER
+            if current_time - reserved_time < PENDING_RETRY_AFTER:
+                return None
+            records.pop(key, None)
     else:
         previous_price = record.get("current_price")
 
