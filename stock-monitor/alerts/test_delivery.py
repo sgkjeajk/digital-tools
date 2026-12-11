@@ -64,6 +64,35 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(state["notifications"]["dbs-alert:two"]["status"], "sent")
         self.assertEqual(len(state["outgoing_messages"]), 8)
 
+    def test_four_ticker_batch_ends_with_one_divider(self):
+        state = load(self.path)
+        state["recipients"] = [{"recipient_id": "one", "chat_id": 101, "enabled": "Y"}]
+        state["rules"] = [
+            {"rule_id": "rule-%d" % index, "ticker": "T%d" % index,
+             "threshold_pct": -8, "recipient_ids": ["one"], "enabled": "Y"}
+            for index in range(1, 5)
+        ]
+        save(self.path, state)
+        calls = []
+        def sender(chat, message):
+            calls.append(message)
+            return len(calls)
+        snapshot = {"instruments": [
+            {"ticker": "T%d" % index, "ath": 100, "current_price": 90}
+            for index in range(1, 5)
+        ]}
+        self.assertEqual(process(snapshot, self.path, sender), 4)
+        self.assertEqual(len(calls), 5)
+        self.assertIn("drawdown -10.00%", calls[3])
+        self.assertEqual(calls[4], "━━━━━━━━━━━━━━━━━━━━")
+
+    def test_no_divider_is_sent_when_no_alert_is_active(self):
+        calls = []
+        snapshot = {"instruments": [{"ticker": "D05.SI", "ath": 100, "current_price": 95}]}
+        self.assertEqual(process(snapshot, self.path,
+                                 lambda chat, message: calls.append(message) or 1), 0)
+        self.assertEqual(calls, [])
+
     def test_failed_delivery_is_reported_and_retried_after_expiry(self):
         calls = []
 
