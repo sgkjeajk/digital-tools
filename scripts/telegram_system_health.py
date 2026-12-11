@@ -123,22 +123,27 @@ def evaluate_health(snapshot, state, send_message, now=None):
     return 0
 
 
+def process_snapshot(snapshot, state_path=STATE_PATH, send_message=send):
+    state = load(state_path)
+    before = json.dumps(state, sort_keys=True, separators=(",", ":"))
+    try:
+        sent = evaluate_health(snapshot, state, send_message)
+    except Exception:
+        after = json.dumps(state, sort_keys=True, separators=(",", ":"))
+        if after != before:
+            save(state_path, state)
+        raise
+    after = json.dumps(state, sort_keys=True, separators=(",", ":"))
+    if after != before:
+        save(state_path, state)
+    return sent
+
+
 def main():
     snapshot_path = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "market-data.json")
     with snapshot_path.open(encoding="utf-8") as source:
         snapshot = json.load(source)
-    state = load(STATE_PATH)
-    before = json.dumps(state, sort_keys=True, separators=(",", ":"))
-    try:
-        sent = evaluate_health(snapshot, state, send)
-    except Exception:
-        after = json.dumps(state, sort_keys=True, separators=(",", ":"))
-        if after != before:
-            save(STATE_PATH, state)
-        raise
-    after = json.dumps(state, sort_keys=True, separators=(",", ":"))
-    if after != before:
-        save(STATE_PATH, state)
+    sent = process_snapshot(snapshot)
     print("System-health notices confirmed: %d." % sent)
 
 
