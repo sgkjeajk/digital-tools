@@ -100,7 +100,7 @@ jobs:
           CHECKER_CYCLES: ${{ inputs.checkerCycles }}
           CONTINUOUS_CHAIN: ${{ github.event_name == 'schedule' || github.event_name == 'push' || inputs.continuous }}
           NOT_BEFORE: ${{ inputs.notBefore }}
-          REFRESH_ATH: ${{ github.event_name == 'schedule' && github.event.schedule == '23 0,6,12 * * *' || (github.event_name != 'workflow_dispatch' || inputs.refreshATH) }}
+          REFRESH_ATH: ${{ (github.event_name == 'schedule' && github.event.schedule == '23 0,6,12 * * *') || (github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.refreshATH)) }}
         run: |
           config_settings="$(python - <<'PY'
           import sys
