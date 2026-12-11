@@ -17,6 +17,9 @@ def prepare(state, rule, quote, notification_id=None, now=None, cycle_id=None):
         return None
 
     if record.get("status") == "pending":
+        if cycle_id is not None and record.get("cycle_id") != str(cycle_id):
+            records.pop(key, None)
+            record = {}
         previous_price = record.get("last_sent_price")
         reserved_at = record.get("reserved_at")
         try:
