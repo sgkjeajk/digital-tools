@@ -3,8 +3,10 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "stock-monitor" / "alerts"))
 
 import market_service
+from alert_engine import evaluate
 
 
 class ValidateConfigTests(unittest.TestCase):
@@ -259,6 +261,12 @@ class ExtendedQuoteTests(unittest.TestCase):
             market_service.previous_day_change = original_previous
         self.assertEqual(result['current_price'], 627.28)
         self.assertAlmostEqual(result['drawdown_pct'], -17.77, places=2)
+        alert = evaluate(
+            {'ticker': 'QQQ', 'enabled': 'Y', 'threshold_pct': -17.5},
+            {'ticker': 'QQQ', 'current_price': result['current_price'], 'ath': result['ath']},
+        )
+        self.assertAlmostEqual(alert['observed_pct'], result['drawdown_pct'], places=10)
+        self.assertTrue(alert['send'])
 
 
 if __name__ == "__main__":
