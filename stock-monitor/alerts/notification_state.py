@@ -14,6 +14,7 @@ def prepare(state, rule, quote, notification_id=None, now=None):
         raise ValueError("Notification timestamps must include a timezone")
 
     if record.get("status") == "pending":
+        previous_price = record.get("last_sent_price")
         reserved_at = record.get("reserved_at")
         try:
             reserved_time = dt.datetime.fromisoformat(reserved_at.replace("Z", "+00:00"))
@@ -22,13 +23,28 @@ def prepare(state, rule, quote, notification_id=None, now=None):
         if current_time - reserved_time < PENDING_RETRY_AFTER:
             return None
         records.pop(key, None)
-        record = {}
+    else:
+        previous_price = record.get("current_price")
 
     decision = evaluate(rule, quote)
     if not decision:
         return None
     if decision.get("send"):
-        records[key] = {"status": "pending", "reserved_at": current_time.isoformat()}
+        current_price = round(float(decision["current_price"]), 4)
+        try:
+            normalized_previous = round(float(previous_price), 4)
+        except (TypeError, ValueError, OverflowError):
+            normalized_previous = None
+        decision["previous_alert_price"] = normalized_previous
+        decision["price_changed"] = (
+            normalized_previous is not None and current_price != normalized_previous
+        )
+        records[key] = {
+            "status": "pending",
+            "reserved_at": current_time.isoformat(),
+            "current_price": current_price,
+            "last_sent_price": normalized_previous,
+        }
         return decision
     if record.get("status") == "sent":
         records.pop(key, None)
