@@ -64,6 +64,33 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(state["notifications"]["dbs-alert:two"]["status"], "sent")
         self.assertEqual(len(state["outgoing_messages"]), 8)
 
+    def test_delivery_is_once_per_cycle_and_repeats_next_cycle(self):
+        state = load(self.path)
+        state["recipients"] = [{"recipient_id": "one", "chat_id": 101, "enabled": "Y"}]
+        state["rules"] = [{
+            "rule_id": "dbs-alert", "ticker": "D05.SI",
+            "threshold_pct": -8, "recipient_ids": ["one"], "enabled": "Y",
+        }]
+        save(self.path, state)
+        calls = []
+
+        def sender(chat, message):
+            calls.append(message)
+            return len(calls)
+
+        first = {
+            "last_check_completed_at": "2026-12-11T01:00:00Z",
+            "instruments": [{"ticker": "D05.SI", "ath": 100, "current_price": 92}],
+        }
+        self.assertEqual(process(first, self.path, sender), 1)
+        self.assertEqual(process(first, self.path, sender), 0)
+        self.assertEqual(len(calls), 2)  # Alert and one divider.
+
+        second = dict(first, last_check_completed_at="2026-12-11T01:06:00Z")
+        self.assertEqual(process(second, self.path, sender), 1)
+        self.assertEqual(len(calls), 4)
+        self.assertIn("drawdown -8.00%", calls[2])
+
     def test_price_marker_changes_only_when_alert_price_changes(self):
         state = load(self.path)
         state["recipients"] = [{"recipient_id": "one", "chat_id": 101, "enabled": "Y"}]
