@@ -202,7 +202,7 @@ jobs:
             fi
           fi
       - name: Schedule the next price-check cycle
-        if: always() && env.LOOKUP_TICKER == '' && env.CONTINUOUS_CHAIN == 'true' && env.MANUAL_DIVIDENDS != 'true'
+        if: always() && inputs.lookupTicker == '' && inputs.refreshDividends != 'true' && (github.event_name == 'schedule' || inputs.continuous)
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
