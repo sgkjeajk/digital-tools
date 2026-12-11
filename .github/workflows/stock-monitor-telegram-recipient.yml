@@ -8,67 +8,36 @@ on:
         default: false
         type: boolean
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: stock-monitor-telegram-state
+  cancel-in-progress: false
 jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     env:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      STOCK_MONITOR_STATE_KEY: ${{ secrets.STOCK_MONITOR_STATE_KEY }}
       REVEAL_CHAT_ID: ${{ inputs.revealChatId }}
     steps:
-      - name: Verify intended recipient and send private result
-        shell: python
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install cryptography
+      - name: Verify recipient and send a tracked test
+        run: python scripts/telegram_alert_recipient_check.py
+      - name: Persist encrypted cleanup queue
+        if: always()
         run: |
-          import os, json, urllib.request, urllib.parse
-          token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
-          if not token:
-              raise SystemExit("Missing secret")
-          def call(method, **params):
-              import time, urllib.error
-              attempts = 1 if method == "sendMessage" else 3
-              for attempt in range(attempts):
-                  try:
-                      url = "https://api.telegram.org/bot" + token + "/" + method
-                      if method == "sendMessage":
-                          req = urllib.request.Request(url, data=urllib.parse.urlencode(params).encode())
-                      else:
-                          req = urllib.request.Request(url + ("?" + urllib.parse.urlencode(params) if params else ""))
-                      with urllib.request.urlopen(req, timeout=15) as response:
-                          data = json.load(response)
-                      if not data.get("ok"):
-                          raise ValueError()
-                      return data["result"]
-                  except urllib.error.HTTPError as exc:
-                      print(method, "HTTP status", exc.code)
-                      if exc.code not in (429, 500, 502, 503, 504):
-                          break
-                  except Exception as exc:
-                      print(method, "error type", type(exc).__name__)
-                  if attempt + 1 < attempts:
-                      time.sleep(3 * (attempt + 1))
-              raise SystemExit("Telegram request failed: " + method)
-          if call("getMe").get("username", "").lower() != "stkrefbot":
-              raise SystemExit("Unexpected bot")
-          if call("getWebhookInfo").get("url"):
-              raise SystemExit("Existing webhook; stopping safely")
-          updates = call("getUpdates", timeout=0)
-          chats = set()
-          for update in updates:
-              msg = update.get("message", {})
-              chat = msg.get("chat", {})
-              sender = msg.get("from", {})
-              if chat.get("type") == "private" and sender.get("username", "").lower() == "jokwanwc" and chat.get("id") == sender.get("id") and msg.get("text", "").strip().lower() in ("hello", "/start"):
-                  chats.add(chat["id"])
-          if len(chats) != 1:
-              raise SystemExit("No unique matching recipient; no message sent")
-          chat_id = chats.pop()
-          if os.environ.get("REVEAL_CHAT_ID", "").lower() == "true":
-              message = "Your private Telegram chat ID is: " + str(chat_id)
-          else:
-              message = "Stock Monitor test: Telegram recipient verified successfully. This is a test, not a stock alert."
-          call("sendMessage", chat_id=chat_id, text=message)
-          if os.environ.get("REVEAL_CHAT_ID", "").lower() == "true":
-              print("Verified intended private recipient; chat ID sent only to that Telegram chat. The identifier is not printed in logs.")
-          else:
-              print("Intended private recipient verified; test message delivered. No chat identifier printed or updates acknowledged.")
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add stock-monitor/alerts/private-state.enc
+          if ! git diff --cached --quiet; then
+            git commit -m 'Persist Telegram recipient test cleanup queue'
+            git pull --rebase origin main
+            git push origin main
+          fi
