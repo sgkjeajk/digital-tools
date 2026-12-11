@@ -147,6 +147,13 @@ $("saveRecipient").onclick=()=>run($("saveRecipient"),async()=>{
   }, "Recipient saved; the configured list is up to date.");
   clearRecipientEdit();
 });
+$("findAddRecipient").onclick=()=>run($("findAddRecipient"),async()=>{
+  const alias=$("lookupRecipientId").value.trim(),username=$("telegramUsername").value.trim();
+  if(!alias||!username)throw new Error("Enter both a recipient label and Telegram username.");
+  const requested_at=Math.floor(Date.now()/1000);
+  await saveAndRefresh("recipient_lookup",{recipient_id:alias,telegram_username:username,requested_at,enabled:"Y"},"Recipient found and saved as enabled.");
+  $("lookupRecipientId").value="";$("telegramUsername").value="";
+});
 $("cancelRecipientEdit").onclick=clearRecipientEdit;
 $("saveRule").onclick=()=>run($("saveRule"),async()=>{
   const threshold=Number($("threshold").value);
