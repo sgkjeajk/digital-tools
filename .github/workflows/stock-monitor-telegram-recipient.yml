@@ -7,6 +7,11 @@ on:
         required: false
         default: false
         type: boolean
+      diagnosticsOnly:
+        description: Check alert rule routing without sending a test message
+        required: false
+        default: false
+        type: boolean
 permissions:
   contents: write
 concurrency:
@@ -20,6 +25,7 @@ jobs:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       STOCK_MONITOR_STATE_KEY: ${{ secrets.STOCK_MONITOR_STATE_KEY }}
       REVEAL_CHAT_ID: ${{ inputs.revealChatId }}
+      DIAGNOSTICS_ONLY: ${{ inputs.diagnosticsOnly }}
     steps:
       - uses: actions/checkout@v4
         with:
