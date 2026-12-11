@@ -175,6 +175,7 @@ def dispatch_checker(repo, ref, request_id, not_before=None):
         "requestId": request_id,
         "checkerCycles": "1",
         "continuous": "true",
+        "refreshATH": "false",
     }
     if not_before:
         inputs["notBefore"] = not_before.astimezone(dt.timezone.utc).isoformat()
