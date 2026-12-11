@@ -89,7 +89,7 @@ jobs:
           LOOKUP_TICKER: ${{ inputs.lookupTicker }}
           REQUEST_ID: ${{ inputs.requestId }}
           CHECKER_CYCLES: ${{ inputs.checkerCycles }}
-          CONTINUOUS_CHAIN: ${{ github.event_name == 'schedule' || inputs.continuous }}
+          CONTINUOUS_CHAIN: ${{ github.event_name == 'schedule' || github.event_name == 'push' || inputs.continuous }}
           NOT_BEFORE: ${{ inputs.notBefore }}
           REFRESH_ATH: ${{ github.event_name != 'schedule' || github.event.schedule == '23 0,6,12 * * *' }}
         run: |
@@ -202,7 +202,7 @@ jobs:
             fi
           fi
       - name: Schedule the next price-check cycle
-        if: always() && inputs.lookupTicker == '' && inputs.refreshDividends != 'true' && (github.event_name == 'schedule' || inputs.continuous)
+        if: always() && inputs.lookupTicker == '' && inputs.refreshDividends != 'true' && (github.event_name == 'schedule' || github.event_name == 'push' || inputs.continuous)
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
