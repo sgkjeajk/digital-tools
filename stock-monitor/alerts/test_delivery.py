@@ -84,9 +84,11 @@ class DeliveryTests(unittest.TestCase):
             }]}
             self.assertEqual(process(snapshot, self.path, sender), 1)
 
-        self.assertIn("⬛ Current price: 92.0000", calls[0])
-        self.assertIn("🟤 Current price: 91.0000", calls[2])
-        self.assertIn("⬛ Current price: 91.0000", calls[4])
+        self.assertIn("Current price: 92.0000", calls[0])
+        self.assertIn("<b>Current price: 91.0000</b>", calls[2])
+        self.assertIn("Current price: 91.0000", calls[4])
+        self.assertNotIn("<b>Current price: 91.0000</b>", calls[4])
+        self.assertNotIn("🟤", calls[2])
 
     def test_four_ticker_batch_ends_with_one_divider(self):
         state = load(self.path)
@@ -148,9 +150,11 @@ class DeliveryTests(unittest.TestCase):
     def test_sender_retries_transient_network_error_and_requires_telegram_ok(self):
         replies = [URLError("temporary network failure"),
                    BytesIO(json.dumps({"ok": True, "result": {"message_id": 55}}).encode())]
-        with mock.patch("delivery.urllib.request.urlopen", side_effect=replies):
+        with mock.patch("delivery.urllib.request.urlopen", side_effect=replies) as urlopen:
             with mock.patch("delivery.time.sleep"):
                 self.assertEqual(send(101, "test alert"), 55)
+        request = urlopen.call_args.args[0]
+        self.assertEqual(json.loads(request.data)["parse_mode"], "HTML")
 
 
 if __name__ == "__main__":
