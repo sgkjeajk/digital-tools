@@ -10,8 +10,8 @@ on:
       - .github/workflows/stock-monitor.yml
       - .github/workflows/stock-monitor-watchdog.yml
   schedule:
-    # Keep price checks on the existing 8-minute cadence; scheduled jobs do one fresh cycle.
-    - cron: '*/8 * * * *'
+    # Keep the 8-minute price-check cadence off :00 to reduce scheduled-run congestion.
+    - cron: '3-59/8 * * * *'
     # Refresh full historical highs three times daily, away from :00 load.
     - cron: '23 0,6,12 * * *'
   workflow_dispatch:
