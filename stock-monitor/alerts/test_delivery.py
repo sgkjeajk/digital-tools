@@ -64,6 +64,30 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(state["notifications"]["dbs-alert:two"]["status"], "sent")
         self.assertEqual(len(state["outgoing_messages"]), 8)
 
+    def test_price_marker_changes_only_when_alert_price_changes(self):
+        state = load(self.path)
+        state["recipients"] = [{"recipient_id": "one", "chat_id": 101, "enabled": "Y"}]
+        state["rules"] = [{
+            "rule_id": "dbs-alert", "ticker": "D05.SI",
+            "threshold_pct": -8, "recipient_ids": ["one"], "enabled": "Y",
+        }]
+        save(self.path, state)
+        calls = []
+
+        def sender(chat, message):
+            calls.append(message)
+            return len(calls)
+
+        for price in (92, 91, 91):
+            snapshot = {"instruments": [{
+                "ticker": "D05.SI", "ath": 100, "current_price": price,
+            }]}
+            self.assertEqual(process(snapshot, self.path, sender), 1)
+
+        self.assertIn("⬛ Current price: 92.0000", calls[0])
+        self.assertIn("🟤 Current price: 91.0000", calls[2])
+        self.assertIn("⬛ Current price: 91.0000", calls[4])
+
     def test_four_ticker_batch_ends_with_one_divider(self):
         state = load(self.path)
         state["recipients"] = [{"recipient_id": "one", "chat_id": 101, "enabled": "Y"}]
