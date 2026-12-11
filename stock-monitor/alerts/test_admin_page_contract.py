@@ -54,7 +54,9 @@ class AdminPageContractTests(unittest.TestCase):
 
     def test_watchdog_recovers_missed_price_checks_without_duplicates(self):
         watchdog = (ROOT / ".github" / "workflows" / "stock-monitor-watchdog.yml").read_text(encoding="utf-8")
-        self.assertIn("- cron: '*/5 * * * *'", watchdog)
+        monitor = (ROOT / ".github" / "workflows" / "stock-monitor.yml").read_text(encoding="utf-8")
+        self.assertIn("- cron: '2-57/5 * * * *'", watchdog)
+        self.assertIn("- cron: '3-59/8 * * * *'", monitor)
         self.assertIn("dt.timedelta(minutes=12)", watchdog)
         self.assertIn("A stock checker is already queued or running", watchdog)
         self.assertIn('"checkerCycles": "1"', watchdog)
