@@ -116,8 +116,8 @@ def list_active_runs(repo, workflow_file):
     return list(unique.values())
 
 
-def run_health(repo, run, now=None):
-    """Return health using runner/step activity rather than status alone."""
+def run_health(repo, run, now=None, successful_age_minutes=None):
+    """Return health using runner activity and recent successful price data."""
     now = now or dt.datetime.now(dt.timezone.utc)
     status = run.get("status")
     created = parse_time(run.get("created_at"))
@@ -149,7 +149,11 @@ def run_health(repo, run, now=None):
         return False, "no runner activity timestamp"
     latest = max(activity)
     age = (now - latest).total_seconds() / 60
-    return age <= STALE_MINUTES, "runner/step activity %.1f minutes ago" % age
+    if age <= STALE_MINUTES:
+        return True, "runner/step activity %.1f minutes ago" % age
+    if successful_age_minutes is not None and successful_age_minutes < STALE_MINUTES:
+        return True, "successful price refresh %.1f minutes ago" % successful_age_minutes
+    return False, "runner/step activity %.1f minutes ago" % age
 
 
 def cancel_and_confirm(repo, run_id, timeout=20):
@@ -237,10 +241,15 @@ def chain_next():
         return
     active = [run for run in list_active_runs(repo, "stock-monitor.yml")
               if int(run["id"]) != this_run]
+    try:
+        with open("market-data.json", encoding="utf-8") as source:
+            current_age = snapshot_age_minutes(json.load(source))
+    except (OSError, ValueError):
+        current_age = None
     stale = []
     healthy = []
     for run in active:
-        ok, reason = run_health(repo, run)
+        ok, reason = run_health(repo, run, successful_age_minutes=current_age)
         print("Other checker %s: %s (%s)." % (run["id"], "healthy" if ok else "stalled", reason))
         (healthy if ok else stale).append(run)
     if healthy:
@@ -298,7 +307,7 @@ def watchdog():
     healthy = []
     stalled = []
     for run in active:
-        ok, reason = run_health(repo, run)
+        ok, reason = run_health(repo, run, successful_age_minutes=age)
         print("Checker %s: %s (%s)." %
               (run["id"], "healthy" if ok else "stalled", reason))
         (healthy if ok else stalled).append(run)
