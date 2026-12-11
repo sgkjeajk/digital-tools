@@ -7,7 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "stock-monitor" / "alerts"))
 
 from delivery import send
-from private_store import load
+from message_cleanup import track_message
+from private_store import load, save
 from recipient_registry import validate_recipients
 
 state_path = Path(os.environ.get("STOCK_MONITOR_PRIVATE_STATE_PATH", ROOT / "stock-monitor" / "alerts" / "private-state.enc"))
@@ -22,10 +23,13 @@ confirmed = []
 failures = 0
 for label, chat_id in enabled:
     try:
-        confirmed.append(send(
+        message_id = send(
             chat_id,
             "Stock Monitor live test: Telegram delivery is working. This is a test, not a stock alert."
-        ))
+        )
+        track_message(state, chat_id, message_id)
+        save(state_path, state)
+        confirmed.append(message_id)
     except Exception as error:
         failures += 1
         print("Telegram did not confirm one enabled recipient route (%s)." %
