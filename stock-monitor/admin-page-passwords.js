@@ -13,7 +13,7 @@
    pages=data.pages;page.replaceChildren();
    for(const key of Object.keys(pages).sort()){const option=document.createElement('option');option.value=key;option.textContent=key;page.append(option);}
    if(Object.hasOwn(pages,selected))page.value=selected;
-   status.textContent=page.options.length?'Connect GitHub under Owner access, then choose a page and enter its new Settings password.':'No monitor pages have been configured.';
+   status.textContent=page.options.length?'Connect GitHub under Repository access, then choose a page and enter its new Settings password.':'No monitor pages have been configured.';
   }catch(error){pages={};page.replaceChildren();status.textContent='Could not load password settings. '+error.message;}
   finally{busy(false);save.disabled=!page.options.length;}
  }
