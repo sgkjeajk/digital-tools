@@ -78,18 +78,18 @@ class AdminStateTests(unittest.TestCase):
                             "chat": {"type": "private", "id": 456}}
             }]}).encode()),
         ]
-        with mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "test-token"}), \\
-             mock.patch("urllib.request.urlopen", side_effect=responses), \\
-             mock.patch.object(admin.time, "time", return_value=now):
-            self.assertEqual(admin.find_chat_id("@asycas", now), 456)
+        with mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "test-token"}):
+            with mock.patch("urllib.request.urlopen", side_effect=responses):
+                with mock.patch.object(admin.time, "time", return_value=now):
+                    self.assertEqual(admin.find_chat_id("@asycas", now), 456)
 
     def test_username_lookup_explains_webhook_conflict(self):
         from io import BytesIO
         response = BytesIO(json.dumps({"ok": True, "result": {"url": "https://example.test/hook"}}).encode())
-        with mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "test-token"}), \\
-             mock.patch("urllib.request.urlopen", return_value=response):
-            with self.assertRaisesRegex(ValueError, "uses a webhook"):
-                admin.find_chat_id("asycas", 1800000000)
+        with mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "test-token"}):
+            with mock.patch("urllib.request.urlopen", return_value=response):
+                with self.assertRaisesRegex(ValueError, "uses a webhook"):
+                    admin.find_chat_id("asycas", 1800000000)
 
 if __name__ == "__main__":
     unittest.main()
