@@ -19,6 +19,25 @@ class NotificationTests(unittest.TestCase):
         self.assertIsNone(check(93.1))
         self.assertTrue(check(92)["send"])
 
+    def test_compares_current_price_with_previous_sent_alert_price(self):
+        state = {}
+        rule = dict(rule_id="one", ticker="TEST", enabled="Y", threshold_pct=-8)
+        now = dt.datetime(2026, 12, 10, tzinfo=dt.timezone.utc)
+
+        first = prepare(state, rule, dict(ticker="TEST", ath=100, current_price=92), now=now)
+        self.assertFalse(first["price_changed"])
+        self.assertIsNone(first["previous_alert_price"])
+        mark_sent(state, "one", 1, sent_at=now)
+
+        same = prepare(state, rule, dict(ticker="TEST", ath=100, current_price=92), now=now + dt.timedelta(minutes=1))
+        self.assertFalse(same["price_changed"])
+        self.assertEqual(same["previous_alert_price"], 92.0)
+        mark_sent(state, "one", 2, sent_at=now + dt.timedelta(minutes=1))
+
+        changed = prepare(state, rule, dict(ticker="TEST", ath=100, current_price=91.23456), now=now + dt.timedelta(minutes=2))
+        self.assertTrue(changed["price_changed"])
+        self.assertEqual(changed["previous_alert_price"], 92.0)
+
     def test_stale_or_legacy_pending_reservation_can_retry(self):
         state = {"notifications": {"one": {"status": "pending"}}}
         rule = dict(rule_id="one", ticker="TEST", enabled="Y", threshold_pct=-8)
