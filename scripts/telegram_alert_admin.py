@@ -13,6 +13,7 @@ from cryptography.hazmat.primitives.asymmetric import padding
 from recipient_registry import validate_recipients
 from private_store import load, save
 from delivery import send
+from message_cleanup import track_message
 
 STATE_PATH = "stock-monitor/alerts/private-state.enc"
 
@@ -143,7 +144,9 @@ def apply():
             raise ValueError("No enabled Telegram recipients are configured")
         sent = 0
         for chat in chats:
-            send(chat, "Stock Monitor test: recipient connection verified. This is a test, not a stock alert.")
+            message_id = send(chat, "Stock Monitor test: recipient connection verified. This is a test, not a stock alert.")
+            track_message(state, chat, message_id)
+            save(STATE_PATH, state)
             sent += 1
         print(f"Test delivery completed for {sent} enabled recipient(s).")
         return
