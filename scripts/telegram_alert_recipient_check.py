@@ -53,8 +53,8 @@ state_path = Path(os.environ.get(
     ROOT / "stock-monitor" / "alerts" / "private-state.enc"))
 state = load(state_path)
 recipients = validate_recipients(state.get("recipients", []))
-chats = set()
-for recipient in recipients.values():
+matches = []
+for recipient_id, recipient in recipients.items():
     if not recipient["enabled"]:
         continue
     try:
@@ -64,12 +64,25 @@ for recipient in recipients.values():
     if (chat.get("type") == "private"
             and chat.get("username", "").lower() == "jokwanwc"
             and chat.get("id") == recipient["chat_id"]):
-        chats.add(chat["id"])
+        matches.append((recipient_id, chat["id"]))
 
-if len(chats) != 1:
+if len(matches) != 1:
     raise SystemExit("No unique registered chat matched jokwanwc; no message sent")
 
-chat_id = chats.pop()
+recipient_id, chat_id = matches[0]
+if os.environ.get("DIAGNOSTICS_ONLY", "").lower() == "true":
+    enabled_rules = [rule for rule in state.get("rules", [])
+                     if rule.get("enabled") == "Y"]
+    routed_rules = []
+    for rule in enabled_rules:
+        route_ids = rule.get("recipient_ids")
+        if route_ids is None:
+            route_ids = [rule.get("recipient_id")]
+        if recipient_id in route_ids:
+            routed_rules.append(rule)
+    print("Verified chat routing: %d of %d enabled drawdown rules include this account."
+          % (len(routed_rules), len(enabled_rules)))
+    raise SystemExit(0)
 reveal = os.environ.get("REVEAL_CHAT_ID", "").lower() == "true"
 message_text = (
     "Your private Telegram chat ID is: " + str(chat_id)
