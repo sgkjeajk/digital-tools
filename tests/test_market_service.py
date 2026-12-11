@@ -193,5 +193,73 @@ class ExtendedQuoteTests(unittest.TestCase):
 
 
 
+    def test_closed_state_uses_newer_post_market_webpage_quote(self):
+        original_page_quote = market_service.page_quote
+        try:
+            market_service.page_quote = lambda ticker: {
+                'symbol': ticker, 'marketState': 'CLOSED', 'currency': 'USD',
+                'regularMarketPrice': {'raw': 632.60},
+                'regularMarketPreviousClose': {'raw': 653.69},
+                'regularMarketTime': {'raw': 1700000000},
+                'postMarketPrice': {'raw': 627.28},
+                'postMarketTime': {'raw': 1700003600},
+                'postMarketChangePercent': {'raw': -0.84},
+            }
+            result = market_service.quote_webpage('QQQ')
+        finally:
+            market_service.page_quote = original_page_quote
+        self.assertEqual(result['current_price'], 627.28)
+        self.assertEqual(result['price_session'], 'POST_MARKET')
+        self.assertAlmostEqual(result['current_pct_change'], -0.84)
+        self.assertAlmostEqual(market_service.percentage(result['current_price'], 762.86), -17.77, places=2)
+
+    def test_chart_fallback_uses_newer_post_market_quote_when_closed(self):
+        import json
+        original_fetch = market_service.fetch
+        try:
+            def fake_fetch(url):
+                return json.dumps({'chart': {'result': [{
+                    'meta': {
+                        'symbol': 'QQQ', 'currency': 'USD',
+                        'regularMarketPrice': 632.60,
+                        'regularMarketTime': 1700000000,
+                        'postMarketPrice': 627.28,
+                        'postMarketTime': 1700003600,
+                        'postMarketChangePercent': -0.84,
+                        'previousClose': 653.69,
+                        'marketState': 'CLOSED',
+                    },
+                    'timestamp': [], 'indicators': {'quote': [{'close': []}]}
+                }]}})
+            market_service.fetch = fake_fetch
+            result = market_service.quote_chart('QQQ')
+        finally:
+            market_service.fetch = original_fetch
+        self.assertEqual(result['current_price'], 627.28)
+        self.assertEqual(result['price_session'], 'POST_MARKET')
+        self.assertAlmostEqual(result['current_pct_change'], -0.84)
+
+    def test_persisted_drawdown_uses_selected_after_hours_price(self):
+        original_quote = market_service.quote
+        original_previous = market_service.previous_day_change
+        try:
+            market_service.quote = lambda ticker: {
+                'current_price': 627.28, 'prev_close': 653.69,
+                'current_pct_change': -0.84, 'price_as_of': '2026-12-11T03:11:10+00:00',
+                'price_session': 'POST_MARKET', 'source': 'Yahoo Finance post-market quote',
+                'price_retrieved_at': '2026-12-11T03:12:00Z', 'currency': 'USD',
+            }
+            market_service.previous_day_change = lambda ticker, price_as_of: {}
+            result = market_service.retrieve(
+                {'ticker': 'QQQ', 'name': 'Invesco QQQ Trust', 'region': 'United States', 'type': 'ETF'},
+                {'ath': 762.86, 'ath_error': None},
+            )
+        finally:
+            market_service.quote = original_quote
+            market_service.previous_day_change = original_previous
+        self.assertEqual(result['current_price'], 627.28)
+        self.assertAlmostEqual(result['drawdown_pct'], -17.77, places=2)
+
+
 if __name__ == "__main__":
     unittest.main()
