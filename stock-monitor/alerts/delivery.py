@@ -106,12 +106,13 @@ def process(snapshot, path, sender=send, now=None):
                 save(path, state)
             if decision is None:
                 continue
+            price_marker = "🟤" if decision.get("price_changed") else "⬛"
             message = (
                 "{ticker}: drawdown {observed_pct:.2f}% "
                 "(threshold {threshold_pct:.2f}%)\n"
-                "Current price: {current_price:.4f}\n"
+                "{price_marker} Current price: {current_price:.4f}\n"
                 "Alert threshold price: {threshold_price:.4f}"
-            ).format(ticker=rule["ticker"], **decision)
+            ).format(ticker=rule["ticker"], price_marker=price_marker, **decision)
             try:
                 message_id = sender(chat, message)
             except Exception as error:
