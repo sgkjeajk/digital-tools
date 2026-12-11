@@ -3,7 +3,7 @@ from alert_engine import evaluate
 
 
 class AlertTests(unittest.TestCase):
-    def test_negative_drawdown_threshold_is_inclusive(self):
+    def test_negative_drawdown_threshold_is_inclusive_and_repeats(self):
         rule = dict(enabled="Y", ticker="TEST", threshold_pct=-8)
         equal = evaluate(rule, dict(ticker="TEST", ath=100, current_price=92))
         below = evaluate(rule, dict(ticker="TEST", ath=100, current_price=91.99))
@@ -12,7 +12,9 @@ class AlertTests(unittest.TestCase):
         self.assertAlmostEqual(equal["threshold_price"], 92)
         self.assertTrue(below["send"])
         self.assertFalse(above["send"])
-        self.assertFalse(evaluate(rule, dict(ticker="TEST", ath=100, current_price=92), True)["send"])
+        self.assertTrue(evaluate(
+            rule, dict(ticker="TEST", ath=100, current_price=92), True
+        )["send"])
 
     def test_nonnegative_threshold_is_not_a_drawdown_alert(self):
         for threshold in (0, 5):
@@ -22,7 +24,7 @@ class AlertTests(unittest.TestCase):
             )
             self.assertFalse(result["send"])
 
-    def test_rearm_and_safety_checks(self):
+    def test_threshold_state_and_safety_checks(self):
         rule = dict(enabled="Y", ticker="TEST", threshold_pct=-8)
         self.assertFalse(evaluate(rule, dict(ticker="TEST", ath=100, current_price=94), True)["triggered"])
         self.assertFalse(evaluate(dict(rule, enabled="N"),
