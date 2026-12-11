@@ -2,7 +2,7 @@ name: Stock Monitor Telegram alerts
 run-name: Telegram alert ${{ inputs.operation }} ${{ inputs.requestId }}
 on:
   schedule:
-    - cron: '17 17 * * *'
+    - cron: '17,47 * * * *'
   workflow_dispatch:
     inputs:
       operation:
@@ -40,8 +40,14 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install encryption dependency
-        if: inputs.operation == 'admin' || inputs.operation == 'deliver'
+        if: github.event_name == 'schedule' || inputs.operation == 'admin' || inputs.operation == 'deliver'
         run: python -m pip install cryptography
+      - name: Delete bot messages older than 24 hours
+        if: github.event_name == 'schedule'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          STOCK_MONITOR_STATE_KEY: ${{ secrets.STOCK_MONITOR_STATE_KEY }}
+        run: python scripts/telegram_alert_cleanup.py
       - name: Save admin changes or prepare encrypted list
         id: admin
         if: inputs.operation == 'admin'
@@ -61,7 +67,7 @@ jobs:
           STOCK_MONITOR_RUN_STARTED_AT: ${{ inputs.runStartedAt }}
         run: python scripts/telegram_alert_runner.py market-data.json
       - name: Commit encrypted private state
-        if: always() && (inputs.operation == 'admin' || inputs.operation == 'deliver')
+        if: always() && (github.event_name == 'schedule' || inputs.operation == 'admin' || inputs.operation == 'deliver')
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
