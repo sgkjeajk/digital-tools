@@ -68,7 +68,7 @@ class AdminPageContractTests(unittest.TestCase):
         self.assertIn("for attempt in range(1, 4)", stock_workflow)
         self.assertIn("time.sleep(delay)", stock_workflow)
         self.assertIn("Telegram alert dispatch failed; price refresh remains successful", stock_workflow)
-        self.assertIn('if [ "$TRIGGER_EVENT" = "push" ]; then', stock_workflow)
+        self.assertIn('if [ "$TRIGGER_EVENT" = "push" ] || [ "$TRIGGER_EVENT" = "schedule" ]; then', stock_workflow)
 
 if __name__ == "__main__":
     unittest.main()
