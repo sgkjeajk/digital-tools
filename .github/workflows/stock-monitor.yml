@@ -47,6 +47,11 @@ on:
         required: false
         default: ''
         type: string
+      refreshATH:
+        description: Refresh historical highs for this manual run
+        required: false
+        default: true
+        type: boolean
 permissions:
   contents: write
   actions: write
@@ -95,7 +100,7 @@ jobs:
           CHECKER_CYCLES: ${{ inputs.checkerCycles }}
           CONTINUOUS_CHAIN: ${{ github.event_name == 'schedule' || github.event_name == 'push' || inputs.continuous }}
           NOT_BEFORE: ${{ inputs.notBefore }}
-          REFRESH_ATH: ${{ github.event_name != 'schedule' || github.event.schedule == '23 0,6,12 * * *' }}
+          REFRESH_ATH: ${{ github.event_name == 'schedule' && github.event.schedule == '23 0,6,12 * * *' || (github.event_name != 'workflow_dispatch' || inputs.refreshATH) }}
         run: |
           config_settings="$(python - <<'PY'
           import sys
