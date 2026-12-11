@@ -52,6 +52,16 @@ button:disabled{opacity:.55;cursor:wait}
 <div id="ruleList" class="list" aria-live="polite"><p class="empty">Load the saved configuration to view alerts.</p></div>
 </section>
 <section class="panel">
+<h2>Add a recipient without a chat ID</h2>
+<p class="note">Ask the recipient to send /start to @StkrefBot. Enter their Telegram username and recipient label, then click Find and add. Their chat ID is looked up privately and saved as enabled.</p>
+<div class="grid">
+<div><label for="lookupRecipientId">Recipient label</label><input id="lookupRecipientId" maxlength="64" autocomplete="off" placeholder="asycas"></div>
+<div><label for="telegramUsername">Telegram username</label><input id="telegramUsername" autocomplete="off" placeholder="@asycas"></div>
+</div>
+<button id="findAddRecipient" type="button">Find and add recipient</button>
+<p id="lookupStatus" class="status" role="status" aria-live="polite"></p>
+</section>
+<section class="panel">
 <h2>Save or update a Telegram recipient</h2>
 <div class="grid">
 <div><label for="recipientId">Recipient label</label><input id="recipientId" maxlength="64" autocomplete="off" placeholder="For example, family1"></div>
