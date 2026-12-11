@@ -32,6 +32,9 @@ class AdminPageContractTests(unittest.TestCase):
         self.assertIn("replace_recipient_id", script)
         self.assertIn("replace_rule_id", script)
         self.assertIn("write_encrypted_response", admin)
+        self.assertIn("within 15 minutes before clicking Find and add", page)
+        self.assertIn("getWebhookInfo", admin)
+        self.assertIn("recipient_lookup", admin)
         self.assertIn("Publish one-time encrypted admin response", workflow)
         self.assertIn("Remove one-time encrypted admin response", workflow)
         self.assertIn("Remove expired one-time encrypted admin response branches", workflow)
@@ -49,7 +52,7 @@ class AdminPageContractTests(unittest.TestCase):
         self.assertIn("revealChatId", script)
         self.assertIn("chat.get(\"username\", \"\").lower() == \"jokwanwc\"", verifier)
         self.assertIn("Your private Telegram chat ID is:", verifier)
-        self.assertIn("identifier is not printed in logs", verifier)
+        self.assertIn("chat identifier printed", verifier)
         self.assertIn("Persist encrypted cleanup queue", workflow)
 
     def test_watchdog_and_restart_chain_recover_stale_or_stalled_checks(self):
