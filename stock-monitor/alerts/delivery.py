@@ -110,7 +110,7 @@ def process(snapshot, path, sender=send, now=None, cycle_id=None):
             if decision is None:
                 continue
             drawdown_text = "{observed_pct:.2f}%".format(**decision)
-            if decision.get("price_changed"):
+            if decision.get("drawdown_changed"):
                 drawdown_text = "<b>" + drawdown_text + "</b>"
             message = (
                 "{ticker}: drawdown {drawdown_text} "
