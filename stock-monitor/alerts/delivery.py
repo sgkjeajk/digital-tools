@@ -109,17 +109,17 @@ def process(snapshot, path, sender=send, now=None, cycle_id=None):
                 save(path, state)
             if decision is None:
                 continue
-            current_line = "Current price: {current_price:.4f}".format(**decision)
+            drawdown_text = "{observed_pct:.2f}%".format(**decision)
             if decision.get("price_changed"):
-                current_line = "<b>" + current_line + "</b>"
+                drawdown_text = "<b>" + drawdown_text + "</b>"
             message = (
-                "{ticker}: drawdown {observed_pct:.2f}% "
-                "(threshold {threshold_pct:.2f}%)\n"
-                "{current_line}\n"
+                "{ticker}: drawdown {drawdown_text} "
+                "(threshold {threshold_pct:.2f}%)\\n"
+                "Current price: {current_price:.4f}\\n"
                 "Alert threshold price: {threshold_price:.4f}"
             ).format(
                 ticker=html.escape(str(rule["ticker"]), quote=False),
-                current_line=current_line,
+                drawdown_text=drawdown_text,
                 **decision
             )
             try:
