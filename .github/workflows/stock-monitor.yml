@@ -82,6 +82,8 @@ jobs:
         env:
           NOT_BEFORE: ${{ inputs.notBefore }}
         run: python scripts/stock_monitor_recovery.py wait
+      - name: Mark actual price-check cycle start
+        run: echo "CYCLE_STARTED_AT=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_ENV"
       - name: Configure Git commit identity for snapshot saves
         run: |
           git config user.name "github-actions[bot]"
@@ -217,5 +219,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
-          RUN_STARTED_AT: ${{ github.run_started_at }}
+          RUN_STARTED_AT: ${{ env.CYCLE_STARTED_AT }}
         run: python scripts/stock_monitor_recovery.py chain
