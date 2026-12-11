@@ -3,7 +3,7 @@ import math
 
 
 def evaluate(rule, quote, previously_triggered=False):
-    """Trigger once at or below a negative drawdown threshold, then rearm by 1 point."""
+    """Send on every valid check at or below the configured negative threshold."""
     if rule.get("enabled") != "Y" or rule.get("ticker") != quote.get("ticker"):
         return {"send": False, "triggered": previously_triggered}
     if quote.get("refresh_error"):
@@ -22,10 +22,9 @@ def evaluate(rule, quote, previously_triggered=False):
     observed = (price / peak - 1) * 100
     breached = observed <= threshold or math.isclose(
         observed, threshold, rel_tol=0, abs_tol=1e-12)
-    rearmed = observed >= threshold + 1
     return {
-        "send": breached and not previously_triggered,
-        "triggered": breached or (previously_triggered and not rearmed),
+        "send": breached,
+        "triggered": breached,
         "direction": "drawdown",
         "threshold_pct": threshold,
         "observed_pct": observed,
