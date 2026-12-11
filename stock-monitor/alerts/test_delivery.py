@@ -91,7 +91,7 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(len(calls), 4)
         self.assertIn("drawdown -8.00%", calls[2])
 
-    def test_price_marker_changes_only_when_alert_price_changes(self):
+    def test_drawdown_marker_changes_only_when_alert_drawdown_changes(self):
         state = load(self.path)
         state["recipients"] = [{"recipient_id": "one", "chat_id": 101, "enabled": "Y"}]
         state["rules"] = [{
@@ -112,7 +112,7 @@ class DeliveryTests(unittest.TestCase):
             self.assertEqual(process(snapshot, self.path, sender), 1)
 
         self.assertIn("Current price: 92.0000", calls[0])
-        self.assertIn("<b>Current price: 91.0000</b>", calls[2])
+        self.assertIn("drawdown <b>-9.00%</b>", calls[2])
         self.assertIn("Current price: 91.0000", calls[4])
         self.assertNotIn("<b>Current price: 91.0000</b>", calls[4])
         self.assertNotIn("🟤", calls[2])
