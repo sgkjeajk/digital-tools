@@ -47,7 +47,7 @@ class AdminPageContractTests(unittest.TestCase):
         verifier = (ROOT / "scripts" / "telegram_alert_recipient_check.py").read_text(encoding="utf-8")
         self.assertIn('id="sendMyChatId"', page)
         self.assertIn("revealChatId", script)
-        self.assertIn("sender.get(\"username\", \"\").lower() == \"jokwanwc\"", verifier)
+        self.assertIn("chat.get(\"username\", \"\").lower() == \"jokwanwc\"", verifier)
         self.assertIn("Your private Telegram chat ID is:", verifier)
         self.assertIn("identifier is not printed in logs", verifier)
         self.assertIn("Persist encrypted cleanup queue", workflow)
