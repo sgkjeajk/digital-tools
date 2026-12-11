@@ -164,17 +164,30 @@ def cancel_and_confirm(repo, run_id, timeout=20):
     return False
 
 
-def dispatch_checker(repo, ref, request_id):
+def dispatch_checker(repo, ref, request_id, not_before=None):
     url = workflow_url(repo, "stock-monitor.yml") + "/dispatches"
-    api_request("POST", url, {
-        "ref": ref,
-        "inputs": {
-            "lookupTicker": "",
-            "requestId": request_id,
-            "checkerCycles": "1",
-            "continuous": "true",
-        },
-    })
+    inputs = {
+        "lookupTicker": "",
+        "requestId": request_id,
+        "checkerCycles": "1",
+        "continuous": "true",
+    }
+    if not_before:
+        inputs["notBefore"] = not_before.astimezone(dt.timezone.utc).isoformat()
+    api_request("POST", url, {"ref": ref, "inputs": inputs})
+
+
+def wait_until_not_before():
+    not_before = parse_time(os.environ.get("NOT_BEFORE"))
+    if not_before is None:
+        print("No cycle delay was requested.")
+        return
+    seconds = max(0, (not_before - dt.datetime.now(dt.timezone.utc)).total_seconds())
+    if seconds:
+        print("Waiting %.0f seconds to honor the configured checker interval." % seconds)
+        time.sleep(seconds)
+    else:
+        print("The scheduled cycle time has already arrived.")
 
 
 def recent_request(repo, workflow_file, request_id, within_minutes=12):
@@ -240,9 +253,13 @@ def chain_next():
     if len(healthy) >= settings["max_active"]:
         print("Admin maxActiveCheckers limit reached; no next cycle queued.")
         return
-    dispatch_checker(repo, ref, _request_id("chain"))
-    print("One next checker cycle was queued at the configured %d-minute interval." %
-          settings["interval_minutes"])
+    started = parse_time(os.environ.get("RUN_STARTED_AT"))
+    if started is None:
+        started = dt.datetime.now(dt.timezone.utc)
+    not_before = started + dt.timedelta(minutes=settings["interval_minutes"])
+    dispatch_checker(repo, ref, _request_id("chain"), not_before)
+    print("One next checker cycle was queued for %s (%d-minute Admin interval)." %
+          (not_before.isoformat(), settings["interval_minutes"]))
 
 
 def watchdog():
@@ -299,7 +316,7 @@ def watchdog():
         last_successful_refresh(snapshot).strftime("%Y%m%d%H%M%S")
         if last_successful_refresh(snapshot) else "no-success"
     )
-    if recent_request(repo, "stock-monitor.yml", recovery_id):
+    if recent_request(repo, "stock-monitor.yml", recovery_id, within_minutes=5):
         print("A recovery checker was already dispatched for this stale snapshot.")
         return
     if len(healthy) >= settings["max_active"]:
@@ -310,9 +327,11 @@ def watchdog():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or sys.argv[1] not in ("chain", "watchdog"):
-        raise SystemExit("Usage: stock_monitor_recovery.py chain|watchdog")
+    if len(sys.argv) != 2 or sys.argv[1] not in ("chain", "watchdog", "wait"):
+        raise SystemExit("Usage: stock_monitor_recovery.py chain|watchdog|wait")
     if sys.argv[1] == "chain":
         chain_next()
-    else:
+    elif sys.argv[1] == "watchdog":
         watchdog()
+    else:
+        wait_until_not_before()
