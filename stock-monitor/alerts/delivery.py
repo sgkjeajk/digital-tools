@@ -6,6 +6,7 @@ import urllib.request
 from notification_state import prepare, mark_sent
 from recipient_registry import validate_recipients, route_all
 from private_store import load, save
+from message_cleanup import track_message
 
 RETRYABLE_HTTP_CODES = {429, 500, 502, 503, 504}
 
@@ -50,6 +51,31 @@ def send(chat, message, attempts=3):
     raise RuntimeError("Telegram did not confirm the message after %d attempt(s)." % attempts) from last_error
 
 
+
+def delete_message(chat, message_id):
+    """Delete one message previously sent by this bot."""
+    token = os.environ["TELEGRAM_BOT_TOKEN"]
+    url = "https://api.telegram.org/bot" + token + "/deleteMessage"
+    req = urllib.request.Request(
+        url,
+        data=json.dumps({"chat_id": chat, "message_id": message_id}).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as response:
+            result = json.load(response)
+    except urllib.error.HTTPError as error:
+        try:
+            result = json.loads(error.read().decode("utf-8"))
+        except Exception:
+            raise RuntimeError("Telegram message deletion failed (HTTP %s)." % error.code) from None
+    if result.get("ok"):
+        return True
+    description = result.get("description", "").lower()
+    if "message to delete not found" in description:
+        return True
+    raise RuntimeError("Telegram message deletion failed (HTTP %s)." % result.get("error_code", "unknown"))
+
 def process(snapshot, path, sender=send, now=None):
     # The alert workflow must serialize writers and persist reservations before delivery.
     state = load(path)
@@ -60,6 +86,7 @@ def process(snapshot, path, sender=send, now=None):
         raise ValueError("Duplicate rule identifiers")
     delivered = 0
     failures = 0
+    delivered_chats = set()
     for rule in state["rules"]:
         quote = quotes.get(rule.get("ticker"))
         if quote is None:
@@ -92,9 +119,22 @@ def process(snapshot, path, sender=send, now=None):
                 print("Telegram delivery unconfirmed for one recipient route (%s)." %
                       type(error).__name__)
                 continue
-            mark_sent(state, rule["rule_id"], message_id, notification_id)
+            sent_at = now
+            track_message(state, chat, message_id, sent_at=sent_at)
+            mark_sent(state, rule["rule_id"], message_id, notification_id,
+                      chat_id=chat, sent_at=sent_at)
             save(path, state)
+            delivered_chats.add(chat)
             delivered += 1
+    for chat in sorted(delivered_chats):
+        try:
+            divider_id = sender(chat, "━━━━━━━━━━━━━━━━━━━━")
+            track_message(state, chat, divider_id, sent_at=now)
+            save(path, state)
+        except Exception as error:
+            failures += 1
+            print("Telegram batch divider unconfirmed for one recipient route (%s)." %
+                  type(error).__name__)
     if failures:
         raise RuntimeError(
             "Telegram did not confirm %d alert delivery route(s); %d message(s) were confirmed. "
