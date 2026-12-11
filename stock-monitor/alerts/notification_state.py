@@ -18,6 +18,7 @@ def prepare(state, rule, quote, notification_id=None, now=None, cycle_id=None):
 
     if record.get("status") == "pending":
         previous_price = record.get("last_sent_price")
+        previous_drawdown = record.get("last_sent_drawdown_pct")
         if cycle_id is not None and record.get("cycle_id") != str(cycle_id):
             records.pop(key, None)
             record = {}
@@ -32,6 +33,7 @@ def prepare(state, rule, quote, notification_id=None, now=None, cycle_id=None):
             records.pop(key, None)
     else:
         previous_price = record.get("current_price")
+        previous_drawdown = record.get("drawdown_pct")
 
     decision = evaluate(rule, quote)
     if not decision:
@@ -43,14 +45,23 @@ def prepare(state, rule, quote, notification_id=None, now=None, cycle_id=None):
         except (TypeError, ValueError, OverflowError):
             normalized_previous = None
         decision["previous_alert_price"] = normalized_previous
-        decision["price_changed"] = (
-            normalized_previous is not None and current_price != normalized_previous
+        current_drawdown = round(float(decision["observed_pct"]), 2)
+        try:
+            normalized_previous_drawdown = round(float(previous_drawdown), 2)
+        except (TypeError, ValueError, OverflowError):
+            normalized_previous_drawdown = None
+        decision["previous_alert_drawdown_pct"] = normalized_previous_drawdown
+        decision["drawdown_changed"] = (
+            normalized_previous_drawdown is not None
+            and current_drawdown != normalized_previous_drawdown
         )
         records[key] = {
             "status": "pending",
             "reserved_at": current_time.isoformat(),
             "current_price": current_price,
             "last_sent_price": normalized_previous,
+            "drawdown_pct": current_drawdown,
+            "last_sent_drawdown_pct": normalized_previous_drawdown,
             "cycle_id": str(cycle_id) if cycle_id is not None else None,
         }
         return decision
@@ -65,6 +76,7 @@ def mark_sent(state, rule_id, message_id, notification_id=None, chat_id=None, se
     if record.get("status") != "pending":
         raise ValueError("No pending reservation")
     record.update(status="sent", message_id=message_id, outgoing_message_tracked=True)
+    record["last_sent_drawdown_pct"] = record.get("drawdown_pct")
     if cycle_id is not None:
         record["cycle_id"] = str(cycle_id)
     if chat_id is not None:
