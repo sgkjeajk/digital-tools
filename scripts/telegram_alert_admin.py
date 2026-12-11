@@ -58,6 +58,43 @@ def upsert_recipient(state, data):
             rule["recipient_ids"] = [alias if value == replace_alias else value for value in ids]
     state["recipients"] = rows
 
+def find_chat_id(username, requested_at):
+    username = username.lstrip("@").casefold()
+    token = os.environ["TELEGRAM_BOT_TOKEN"]
+    from urllib.request import Request, urlopen
+    url = "https://api.telegram.org/bot" + token + "/getUpdates?limit=100&allowed_updates=%5B%22message%22%5D"
+    with urlopen(Request(url), timeout=15) as response:
+        payload = json.load(response)
+    if not payload.get("ok"):
+        raise ValueError("Telegram could not check recent messages. Try again shortly.")
+    matches = []
+    for update in payload.get("result", []):
+        message = update.get("message", {})
+        sender = message.get("from", {})
+        chat = message.get("chat", {})
+        if (sender.get("username", "").casefold() == username
+                and chat.get("type") == "private"
+                and type(chat.get("id")) is int
+                and int(message.get("date", 0)) >= requested_at):
+            matches.append((int(message["date"]), chat["id"]))
+    if not matches:
+        raise ValueError("No new private message found. Ask the recipient to send /start to @StkrefBot, then click Find and add again.")
+    return max(matches)[1]
+
+def upsert_recipient_by_username(state, data):
+    alias = data.get("recipient_id")
+    username = data.get("telegram_username")
+    requested_at = data.get("requested_at")
+    if not isinstance(username, str) or not re.fullmatch(r"@?[A-Za-z0-9_]{5,32}", username):
+        raise ValueError("Enter a valid Telegram username.")
+    if type(requested_at) is not int:
+        raise ValueError("Invalid lookup time; reload Alert Admin and try again.")
+    chat_id = find_chat_id(username, requested_at)
+    upsert_recipient(state, {
+        "recipient_id": alias, "chat_id": chat_id, "enabled": "Y",
+        "replace_recipient_id": data.get("replace_recipient_id")
+    })
+
 def upsert_rule(state, data):
     rule_id = data.get("rule_id")
     ticker = data.get("ticker")
@@ -135,6 +172,8 @@ def apply():
         return
     if operation == "recipient":
         upsert_recipient(state, data)
+    elif operation == "recipient_lookup":
+        upsert_recipient_by_username(state, data)
     elif operation == "rule":
         upsert_rule(state, data)
     elif operation == "test_all":
@@ -153,7 +192,7 @@ def apply():
     else:
         raise ValueError("Unsupported admin operation")
     save(STATE_PATH, state)
-    if operation in ("recipient", "rule") and data.get("response_public_key"):
+    if operation in ("recipient", "recipient_lookup", "rule") and data.get("response_public_key"):
         write_encrypted_response(state, data)
     print("Encrypted alert settings saved.")
 
