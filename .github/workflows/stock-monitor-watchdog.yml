@@ -1,8 +1,8 @@
 name: Stock Monitor Watchdog
 on:
   schedule:
-    # Recover a missed 8-minute price check after the latest snapshot is stale.
-    - cron: '*/5 * * * *'
+    # Check every 5 minutes, offset from :00 to reduce scheduled-run congestion.
+    - cron: '2-57/5 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
