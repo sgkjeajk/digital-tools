@@ -109,7 +109,7 @@ def evaluate_health(snapshot, state, send_message, now=None):
                         "Stock Monitor recovery confirmed: price refresh resumed at %s."
                         % success_at.astimezone(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
                     )
-                    track_message(state, recipient["chat_id"], message_id, sent_at=now)
+                    track_message(state, chat_id, message_id, sent_at=now)
                     record["recovery_sent"] = True
                     delivered += 1
                 except Exception as error:
