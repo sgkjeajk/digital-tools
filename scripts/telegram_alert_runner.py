@@ -32,7 +32,7 @@ def main():
     if delivered:
         print("Telegram accepted %d drawdown alert message(s)." % delivered)
     else:
-        print("No drawdown threshold was newly crossed on this price-checker cycle.")
+        print("No drawdown threshold is met on this successful price-check cycle.")
 
 
 if __name__ == "__main__":
