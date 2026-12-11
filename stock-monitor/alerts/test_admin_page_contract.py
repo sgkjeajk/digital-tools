@@ -52,6 +52,13 @@ class AdminPageContractTests(unittest.TestCase):
         self.assertIn("identifier is not printed in logs", verifier)
         self.assertIn("Persist encrypted cleanup queue", workflow)
 
+    def test_watchdog_recovers_missed_price_checks_without_duplicates(self):
+        watchdog = (ROOT / ".github" / "workflows" / "stock-monitor-watchdog.yml").read_text(encoding="utf-8")
+        self.assertIn("- cron: '*/5 * * * *'", watchdog)
+        self.assertIn("dt.timedelta(minutes=12)", watchdog)
+        self.assertIn("A stock checker is already queued or running", watchdog)
+        self.assertIn('"checkerCycles": "1"', watchdog)
+
     def test_successful_price_checks_dispatch_alerts_without_blocking_checker(self):
         alert_workflow = (ROOT / ".github" / "workflows" / "stock-monitor-telegram-alerts.yml").read_text(encoding="utf-8")
         stock_workflow = (ROOT / ".github" / "workflows" / "stock-monitor.yml").read_text(encoding="utf-8")
