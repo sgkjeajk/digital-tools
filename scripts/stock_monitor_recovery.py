@@ -132,7 +132,7 @@ def run_health(repo, run, now=None):
         API, os.environ["REPO"], run["id"]
     )
     jobs = api_request("GET", jobs_url).get("jobs", [])
-    activity = []
+    activity = [parse_time(run.get("updated_at"))]
     for job in jobs:
         if job.get("status") == "in_progress":
             activity.append(parse_time(job.get("started_at")))
