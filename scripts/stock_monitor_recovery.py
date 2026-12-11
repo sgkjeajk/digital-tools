@@ -265,6 +265,17 @@ def chain_next():
         return
     started = parse_time(os.environ.get("RUN_STARTED_AT"))
     if started is None:
+        try:
+            current_run = api_request(
+                "GET", "%s/repos/%s/actions/runs/%s" % (API, repo, this_run)
+            )
+            started = parse_time(
+                current_run.get("run_started_at") or current_run.get("created_at")
+            )
+        except Exception as error:
+            print("Could not read the current run start time (%s)." %
+                  type(error).__name__)
+    if started is None:
         started = dt.datetime.now(dt.timezone.utc)
     not_before = started + dt.timedelta(minutes=settings["interval_minutes"])
     dispatch_checker(repo, ref, _request_id("chain"), not_before)
