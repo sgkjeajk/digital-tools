@@ -4,16 +4,18 @@ from notification_state import prepare, mark_sent
 
 
 class NotificationTests(unittest.TestCase):
-    def test_cycle_equality_rearm(self):
+    def test_sends_on_every_check_while_threshold_is_met(self):
         state = {}
         rule = dict(rule_id="one", ticker="TEST", enabled="Y", threshold_pct=-8)
+
         def check(price):
             return prepare(state, rule, dict(ticker="TEST", ath=100, current_price=price))
+
         self.assertIsNone(check(93))
         self.assertTrue(check(92)["send"])
-        self.assertIsNone(check(91))
         mark_sent(state, "one", 123)
-        self.assertIsNone(check(90))
+        self.assertTrue(check(91)["send"])
+        mark_sent(state, "one", 124)
         self.assertIsNone(check(93.1))
         self.assertTrue(check(92)["send"])
 
