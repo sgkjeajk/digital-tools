@@ -53,7 +53,7 @@ button:disabled{opacity:.55;cursor:wait}
 </section>
 <section class="panel">
 <h2>Add a recipient without a chat ID</h2>
-<p class="note">Ask the recipient to send /start to @StkrefBot. Enter their Telegram username and recipient label, then click Find and add. Their chat ID is looked up privately and saved as enabled.</p>
+<p class="note">Ask the recipient to send /start to @StkrefBot within 15 minutes before clicking Find and add. Enter their Telegram username and recipient label. Their chat ID is looked up privately and saved as enabled. If the bot uses a webhook, use the existing chat ID setup instead.</p>
 <div class="grid">
 <div><label for="lookupRecipientId">Recipient label</label><input id="lookupRecipientId" maxlength="64" autocomplete="off" placeholder="asycas"></div>
 <div><label for="telegramUsername">Telegram username</label><input id="telegramUsername" autocomplete="off" placeholder="@asycas"></div>
@@ -88,6 +88,6 @@ button:disabled{opacity:.55;cursor:wait}
 <p id="status" class="status" role="status" aria-live="polite"></p>
 </section>
 <p class="note"><a href="index.html">Back to Stock Monitor</a> · <a href="../index.html">Digital Tools</a></p>
-<script src="alert-admin.js?v=20261211-1915-username-recipient"></script>
+<script src="alert-admin.js?v=20261211-1930-username-recipient"></script>
 </body>
 </html>
