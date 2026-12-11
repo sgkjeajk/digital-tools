@@ -167,28 +167,38 @@ def quote_webpage(ticker):
         if not finite(value): raise ValueError('Webpage quote field unavailable: '+field)
         return value
     prev=raw('regularMarketPreviousClose')
-    extended={
-        'PRE': ('preMarketPrice','preMarketTime','preMarketChangePercent','PRE_MARKET','Yahoo Finance pre-market quote'),
-        'POST': ('postMarketPrice','postMarketTime','postMarketChangePercent','POST_MARKET','Yahoo Finance post-market quote'),
-    }.get(str(data.get('marketState') or '').upper())
-    if extended:
-        price_field,time_field,pct_field,session,source=extended
+    try:
+        cur,stamp=raw('regularMarketPrice'),raw('regularMarketTime')
+    except ValueError:
+        cur,stamp=None,0
+    session='REGULAR'; source='Yahoo Finance quote webpage'; current_pct=None
+    latest_stamp=stamp if finite(stamp) else 0
+    future_limit=dt.datetime.now(dt.timezone.utc).timestamp()+300
+    extended_fields=(
+        ('preMarketPrice','preMarketTime','preMarketChangePercent','PRE_MARKET','Yahoo Finance pre-market quote'),
+        ('postMarketPrice','postMarketTime','postMarketChangePercent','POST_MARKET','Yahoo Finance post-market quote'),
+    )
+    for price_field,time_field,pct_field,extended_session,extended_source in extended_fields:
         try:
-            cur,stamp=raw(price_field),raw(time_field)
-            current_pct=data.get(pct_field)
-            current_pct=current_pct.get('raw') if isinstance(current_pct,dict) else current_pct
-            if not finite(current_pct): current_pct=percentage(cur,prev)
-            return {'current_price':cur,'prev_close':prev,'current_pct_change':current_pct,
-                    'price_as_of':dt.datetime.fromtimestamp(stamp,dt.timezone.utc).isoformat(),
-                    'price_session':session,'source':source,'price_retrieved_at':now(),
-                    **({'currency':data.get('currency')} if data.get('currency') else {})}
+            candidate_price,candidate_stamp=raw(price_field),raw(time_field)
         except ValueError:
-            pass
-    cur,stamp=raw('regularMarketPrice'),raw('regularMarketTime')
-    if cur<=0 or prev<=0: raise ValueError('Invalid webpage quote')
+            continue
+        if (candidate_price<=0 or candidate_stamp<=latest_stamp
+                or candidate_stamp>future_limit):
+            continue
+        cur,stamp=candidate_price,candidate_stamp
+        latest_stamp=candidate_stamp
+        session,source=extended_session,extended_source
+        value=data.get(pct_field)
+        current_pct=value.get('raw') if isinstance(value,dict) else value
+    if cur is None or stamp is None or cur<=0 or prev<=0:
+        raise ValueError('Invalid webpage quote')
+    if not finite(current_pct): current_pct=percentage(cur,prev)
     currency=data.get('currency')
-    return {'current_price':cur,'prev_close':prev,'current_pct_change':percentage(cur,prev),'price_as_of':dt.datetime.fromtimestamp(stamp,dt.timezone.utc).isoformat(),'price_session':'REGULAR','source':'Yahoo Finance quote webpage','price_retrieved_at':now(),**({'currency':currency} if currency else {})}
-
+    return {'current_price':cur,'prev_close':prev,'current_pct_change':current_pct,
+            'price_as_of':dt.datetime.fromtimestamp(stamp,dt.timezone.utc).isoformat(),
+            'price_session':session,'source':source,'price_retrieved_at':now(),
+            **({'currency':currency} if currency else {})}
 
 def previous_session_close(ticker, quote_time, currency):
     """Use a completed daily close; chartPreviousClose is the range baseline."""
@@ -221,7 +231,7 @@ def previous_session_close(ticker, quote_time, currency):
 
 
 def quote_chart(ticker):
-    """Yahoo per-ticker chart metadata fallback; regular session only."""
+    """Yahoo chart quote; choose a newer pre/post-market timestamp even when state is CLOSED."""
     errors=[]
     for host in ('query1.finance.yahoo.com','query2.finance.yahoo.com'):
         try:
@@ -233,17 +243,26 @@ def quote_chart(ticker):
             if meta.get('symbol','').upper()!=ticker.upper(): raise ValueError('Chart ticker mismatch')
             currency=meta.get('currency')
             if not isinstance(currency,str) or not currency: raise ValueError('Missing quote currency')
-            extended={
-                'PRE': ('preMarketPrice','preMarketTime','preMarketChangePercent','PRE_MARKET','Yahoo Finance pre-market chart quote'),
-                'POST': ('postMarketPrice','postMarketTime','postMarketChangePercent','POST_MARKET','Yahoo Finance post-market chart quote'),
-            }.get(str(meta.get('marketState') or '').upper())
+            cur=meta.get('regularMarketPrice'); stamp=meta.get('regularMarketTime')
             session='REGULAR'; source='Yahoo Finance individual ticker chart'; extended_pct=None
-            if extended and finite(meta.get(extended[0])) and finite(meta.get(extended[1])):
-                cur=meta.get(extended[0]); stamp=meta.get(extended[1]); extended_pct=meta.get(extended[2]); session=extended[3]; source=extended[4]
-            else:
-                cur=meta.get('regularMarketPrice'); stamp=meta.get('regularMarketTime')
+            latest_stamp=stamp if finite(stamp) else 0
+            future_limit=dt.datetime.now(dt.timezone.utc).timestamp()+300
+            extended_fields=(
+                ('preMarketPrice','preMarketTime','preMarketChangePercent','PRE_MARKET','Yahoo Finance pre-market chart quote'),
+                ('postMarketPrice','postMarketTime','postMarketChangePercent','POST_MARKET','Yahoo Finance post-market chart quote'),
+            )
+            for price_field,time_field,pct_field,extended_session,extended_source in extended_fields:
+                candidate_price=meta.get(price_field);candidate_stamp=meta.get(time_field)
+                if (not finite(candidate_price) or not finite(candidate_stamp)
+                        or candidate_price<=0 or candidate_stamp<=latest_stamp
+                        or candidate_stamp>future_limit):
+                    continue
+                cur,stamp=candidate_price,candidate_stamp
+                latest_stamp=candidate_stamp
+                extended_pct=meta.get(pct_field)
+                session,source=extended_session,extended_source
             prev=meta.get('previousClose')
-            if not finite(cur) or cur<=0: raise ValueError('Missing regular price')
+            if not finite(cur) or cur<=0: raise ValueError('Missing current price')
             if not finite(stamp) or stamp<=0: raise ValueError('Missing original market quote timestamp')
             quote_time=dt.datetime.fromtimestamp(stamp,dt.timezone.utc)
             if quote_time>dt.datetime.now(dt.timezone.utc)+dt.timedelta(minutes=5): raise ValueError('Future quote timestamp')
@@ -256,7 +275,6 @@ def quote_chart(ticker):
                     'price_retrieved_at':now(),'currency':currency,**close_data}
         except Exception as error: errors.append(host+': '+str(error))
     raise ValueError('Yahoo individual ticker chart unavailable: '+'; '.join(errors))
-
 def quote(ticker):
     """Try the individual Yahoo quote webpage, then the same ticker's chart metadata."""
     try:
