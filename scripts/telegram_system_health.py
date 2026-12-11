@@ -99,13 +99,13 @@ def evaluate_health(snapshot, state, send_message, now=None):
         if recovered:
             delivered = 0
             failures = 0
-            for recipient_id, recipient in enabled:
+            for recipient_id, chat_id in enabled:
                 record = incident.setdefault("recipients", {}).setdefault(recipient_id, {})
                 if record.get("recovery_sent"):
                     continue
                 try:
                     message_id = send_message(
-                        recipient["chat_id"],
+                        chat_id,
                         "Stock Monitor recovery confirmed: price refresh resumed at %s."
                         % success_at.astimezone(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
                     )
