@@ -21,6 +21,7 @@ on:
       - '.github/workflows/stock-alert-tests.yml'
       - '.github/workflows/stock-monitor-telegram-alerts.yml'
       - '.github/workflows/stock-monitor.yml'
+      - '.github/workflows/stock-monitor-watchdog.yml'
   workflow_dispatch:
 permissions:
   contents: read
