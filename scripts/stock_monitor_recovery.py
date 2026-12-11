@@ -244,9 +244,21 @@ def chain_next():
               if int(run["id"]) != this_run]
     try:
         with open("market-data.json", encoding="utf-8") as source:
-            current_age = snapshot_age_minutes(json.load(source))
+            snapshot = json.load(source)
     except (OSError, ValueError):
-        current_age = None
+        snapshot = {}
+    current_age = snapshot_age_minutes(snapshot)
+    if current_age is None:
+        current_age = float("inf")
+    if current_age >= STALE_MINUTES:
+        incident = last_successful_refresh(snapshot)
+        incident_key = incident.strftime("%Y%m%d%H%M%S") if incident else "no-success"
+        stage = "start" if current_age < 20 else ("warning" if current_age < 30 else "escalation")
+        try:
+            dispatch_health(repo, ref, "health-%s-%s" % (stage, incident_key))
+        except Exception as error:
+            print("System-health Telegram dispatch could not be queued (%s)." %
+                  type(error).__name__)
     stale = []
     healthy = []
     for run in active:
