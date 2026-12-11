@@ -41,38 +41,42 @@ class DeliveryTests(unittest.TestCase):
                 os.environ[name] = value
         self.tmp.cleanup()
 
-    def test_multiple_recipients_and_rerun_suppression_at_equality(self):
+    def test_sends_to_each_recipient_on_every_check_at_threshold(self):
         calls = []
+
         def sender(chat, message):
             calls.append((chat, message))
             return len(calls)
+
         snapshot = {"instruments": [{"ticker": "D05.SI", "ath": 100, "current_price": 92}]}
         self.assertEqual(process(snapshot, self.path, sender), 2)
         self.assertEqual([x[0] for x in calls], [101, 202])
         self.assertIn("drawdown -8.00%", calls[0][1])
-        self.assertEqual(process(snapshot, self.path, sender), 0)
-        self.assertEqual(len(calls), 2)
+        self.assertEqual(process(snapshot, self.path, sender), 2)
+        self.assertEqual([x[0] for x in calls], [101, 202, 101, 202])
         state = load(self.path)
         self.assertEqual(state["notifications"]["dbs-alert:one"]["status"], "sent")
         self.assertEqual(state["notifications"]["dbs-alert:two"]["status"], "sent")
 
     def test_failed_delivery_is_reported_and_retried_after_expiry(self):
         calls = []
+
         def fail_first_recipient(chat, message):
             calls.append(chat)
             if chat == 101 and calls.count(chat) == 1:
                 raise TimeoutError("test timeout")
             return len(calls)
+
         snapshot = {"instruments": [{"ticker": "D05.SI", "ath": 100, "current_price": 90}]}
         start = dt.datetime(2026, 12, 10, tzinfo=dt.timezone.utc)
         with self.assertRaisesRegex(RuntimeError, "did not confirm 1 alert delivery"):
             process(snapshot, self.path, fail_first_recipient, now=start)
         self.assertEqual(calls, [101, 202])
         self.assertEqual(process(snapshot, self.path, fail_first_recipient,
-                                 now=start + dt.timedelta(minutes=16)), 1)
+                                 now=start + dt.timedelta(minutes=16)), 2)
         self.assertEqual(process(snapshot, self.path, fail_first_recipient,
-                                 now=start + dt.timedelta(minutes=17)), 0)
-        self.assertEqual(calls, [101, 202, 101])
+                                 now=start + dt.timedelta(minutes=17)), 2)
+        self.assertEqual(calls, [101, 202, 101, 202, 101, 202])
 
     def test_sender_retries_transient_network_error_and_requires_telegram_ok(self):
         replies = [URLError("temporary network failure"),
