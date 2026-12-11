@@ -24,13 +24,13 @@ def prepare(state, rule, quote, notification_id=None, now=None):
         records.pop(key, None)
         record = {}
 
-    decision = evaluate(rule, quote, previously_triggered=record.get("status") == "sent")
+    decision = evaluate(rule, quote)
     if not decision:
         return None
     if decision.get("send"):
         records[key] = {"status": "pending", "reserved_at": current_time.isoformat()}
         return decision
-    if record.get("status") == "sent" and decision.get("triggered") is False:
+    if record.get("status") == "sent":
         records.pop(key, None)
     return None
 
