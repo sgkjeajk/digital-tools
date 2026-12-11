@@ -1,5 +1,6 @@
 """Encrypted, idempotent Telegram system-health notices for price-check recovery."""
 import datetime as dt
+import json
 import os
 import sys
 from pathlib import Path
@@ -35,7 +36,7 @@ def successful_refresh_time(snapshot):
 
 
 def evaluate_health(snapshot, state, send_message, now=None):
-    """Return delivery count; update state so each incident/stage sends once per recipient."""
+    """Send one warning/escalation per recipient and confirm each recorded recovery."""
     now = now or dt.datetime.now(dt.timezone.utc)
     if now.tzinfo is None:
         raise ValueError("Health-check time must include a timezone")
@@ -59,7 +60,6 @@ def evaluate_health(snapshot, state, send_message, now=None):
             }
             state["system_health"] = incident
         per_recipient = incident.setdefault("recipients", {})
-        changed = False
         messages = []
         if age >= 20:
             messages.append(("warning_sent",
@@ -81,18 +81,11 @@ def evaluate_health(snapshot, state, send_message, now=None):
                     message_id = send_message(chat_id, text)
                     track_message(state, chat_id, message_id, sent_at=now)
                     record[flag] = True
-                    save_state = True
                     delivered += 1
-                    changed = True
-                    save_state = False
                 except Exception as error:
                     print("Telegram system-health route not confirmed (%s)." %
                           type(error).__name__)
                     failures += 1
-            # Persist each confirmed send before moving to another recipient.
-            if changed:
-                save(STATE_PATH, state)
-                changed = False
         if not enabled:
             print("No enabled Telegram recipient is configured for system-health notices.")
         if failures:
@@ -100,10 +93,9 @@ def evaluate_health(snapshot, state, send_message, now=None):
         return delivered
 
     if incident:
-        # A newer successful snapshot means the recovery is confirmed.
-        prior_success = _parse(incident.get("incident_id"))
+        previous_success = _parse(incident.get("incident_id"))
         recovered = (success_at is not None and
-                     (prior_success is None or success_at > prior_success))
+                     (previous_success is None or success_at > previous_success))
         if recovered:
             delivered = 0
             failures = 0
@@ -119,7 +111,6 @@ def evaluate_health(snapshot, state, send_message, now=None):
                     )
                     track_message(state, recipient["chat_id"], message_id, sent_at=now)
                     record["recovery_sent"] = True
-                    save(STATE_PATH, state)
                     delivered += 1
                 except Exception as error:
                     print("Telegram recovery notice not confirmed (%s)." %
@@ -127,9 +118,7 @@ def evaluate_health(snapshot, state, send_message, now=None):
                     failures += 1
             if failures:
                 raise RuntimeError("Telegram did not confirm %d recovery notice(s)." % failures)
-            # Keep no active incident once all enabled routes are acknowledged.
             state.pop("system_health", None)
-            save(STATE_PATH, state)
             return delivered
     return 0
 
@@ -137,9 +126,19 @@ def evaluate_health(snapshot, state, send_message, now=None):
 def main():
     snapshot_path = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "market-data.json")
     with snapshot_path.open(encoding="utf-8") as source:
-        snapshot = __import__("json").load(source)
+        snapshot = json.load(source)
     state = load(STATE_PATH)
-    sent = evaluate_health(snapshot, state, send)
+    before = json.dumps(state, sort_keys=True, separators=(",", ":"))
+    try:
+        sent = evaluate_health(snapshot, state, send)
+    except Exception:
+        after = json.dumps(state, sort_keys=True, separators=(",", ":"))
+        if after != before:
+            save(STATE_PATH, state)
+        raise
+    after = json.dumps(state, sort_keys=True, separators=(",", ":"))
+    if after != before:
+        save(STATE_PATH, state)
     print("System-health notices confirmed: %d." % sent)
 
 
