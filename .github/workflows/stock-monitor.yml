@@ -77,6 +77,10 @@ jobs:
         env:
           NOT_BEFORE: ${{ inputs.notBefore }}
         run: python scripts/stock_monitor_recovery.py wait
+      - name: Configure Git commit identity for snapshot saves
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Retrieve verified market data or metadata
         env:
           GH_TOKEN: ${{ github.token }}
