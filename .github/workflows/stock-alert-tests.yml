@@ -4,6 +4,7 @@ on:
     branches:
       - main
       - dev/stock-monitor-telegram-alerts-20261208
+      - dev/stock-monitor-recovery-20261211
       - dev/stock-monitor-telegram-alerts-20261210
       - dev/telegram-admin-cleanup-20261210
       - dev/telegram-alert-admin-list-20261209
@@ -11,6 +12,10 @@ on:
     paths:
       - 'stock-monitor/alerts/**'
       - 'scripts/market_service.py'
+      - 'scripts/github_market_update.py'
+      - 'scripts/stock_monitor_recovery.py'
+      - 'scripts/telegram_system_health.py'
+      - 'tests/test_stock_monitor_recovery.py'
       - 'tests/test_market_service.py'
       - 'scripts/telegram_alert_admin.py'
       - 'scripts/telegram_alert_cleanup.py'
@@ -34,6 +39,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install cryptography
-      - run: python -m py_compile scripts/telegram_alert_cleanup.py scripts/telegram_alert_recipient_check.py scripts/telegram_alert_admin.py stock-monitor/alerts/delivery.py stock-monitor/alerts/message_cleanup.py
+      - run: python -m py_compile scripts/github_market_update.py scripts/stock_monitor_recovery.py scripts/telegram_system_health.py scripts/telegram_alert_runner.py scripts/telegram_alert_cleanup.py scripts/telegram_alert_recipient_check.py scripts/telegram_alert_admin.py stock-monitor/alerts/delivery.py stock-monitor/alerts/message_cleanup.py
       - run: python -m unittest discover -s stock-monitor/alerts -p 'test_*.py' -v
       - run: python -m unittest discover -s tests -p 'test_market_service.py' -v

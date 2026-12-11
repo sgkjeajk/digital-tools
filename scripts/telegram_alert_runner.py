@@ -29,10 +29,14 @@ def main():
         print("Alert run skipped: no successful market refresh from this stock-monitor run.")
         return
     delivered = process_alerts(snapshot, "stock-monitor/alerts/private-state.enc")
+    from telegram_system_health import process_snapshot
+    health_notices = process_snapshot(snapshot)
     if delivered:
         print("Telegram accepted %d drawdown alert message(s)." % delivered)
     else:
         print("No drawdown threshold is met on this successful price-check cycle.")
+    if health_notices:
+        print("Telegram confirmed %d system-health/recovery notice(s)." % health_notices)
 
 
 if __name__ == "__main__":

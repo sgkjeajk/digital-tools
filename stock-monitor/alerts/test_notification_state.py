@@ -19,6 +19,20 @@ class NotificationTests(unittest.TestCase):
         self.assertIsNone(check(93.1))
         self.assertTrue(check(92)["send"])
 
+    def test_cycle_id_prevents_only_same_cycle_duplicates(self):
+        state = {}
+        rule = dict(rule_id="one", ticker="TEST", enabled="Y", threshold_pct=-8)
+        quote = dict(ticker="TEST", ath=100, current_price=92)
+        first = prepare(state, rule, quote, cycle_id="cycle-1")
+        self.assertTrue(first["send"])
+        mark_sent(state, "one", 10, cycle_id="cycle-1")
+
+        self.assertIsNone(prepare(state, rule, quote, cycle_id="cycle-1"))
+        next_cycle = prepare(state, rule, quote, cycle_id="cycle-2")
+        self.assertTrue(next_cycle["send"])
+        self.assertFalse(next_cycle["price_changed"])
+        mark_sent(state, "one", 11, cycle_id="cycle-2")
+
     def test_compares_current_price_with_previous_sent_alert_price(self):
         state = {}
         rule = dict(rule_id="one", ticker="TEST", enabled="Y", threshold_pct=-8)

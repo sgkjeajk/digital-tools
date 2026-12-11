@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: Admin update, price-alert delivery, or temporary response cleanup
+        description: Admin update, price-alert delivery, system health, or temporary response cleanup
         required: false
         default: admin
         type: string
@@ -35,12 +35,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Install encryption dependency
-        if: github.event_name == 'schedule' || inputs.operation == 'admin' || inputs.operation == 'deliver'
+        if: github.event_name == 'schedule' || inputs.operation == 'admin' || inputs.operation == 'deliver' || inputs.operation == 'health'
         run: python -m pip install cryptography
       - name: Delete bot messages older than 24 hours
         if: github.event_name == 'schedule'
@@ -66,16 +66,22 @@ jobs:
           STOCK_MONITOR_STATE_KEY: ${{ secrets.STOCK_MONITOR_STATE_KEY }}
           STOCK_MONITOR_RUN_STARTED_AT: ${{ inputs.runStartedAt }}
         run: python scripts/telegram_alert_runner.py market-data.json
+      - name: Check system health and send threshold notices
+        if: inputs.operation == 'health'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          STOCK_MONITOR_STATE_KEY: ${{ secrets.STOCK_MONITOR_STATE_KEY }}
+        run: python scripts/telegram_system_health.py market-data.json
       - name: Commit encrypted private state
-        if: always() && (github.event_name == 'schedule' || inputs.operation == 'admin' || inputs.operation == 'deliver')
+        if: always() && (github.event_name == 'schedule' || inputs.operation == 'admin' || inputs.operation == 'deliver' || inputs.operation == 'health')
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           if [ -f stock-monitor/alerts/private-state.enc ]; then git add stock-monitor/alerts/private-state.enc; fi
           if ! git diff --cached --quiet; then
             git commit -m 'Persist encrypted Telegram alert state'
-            git pull --rebase origin main
-            git push origin main
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin HEAD:"$GITHUB_REF_NAME"
           else
             echo 'No encrypted alert state changes to persist.'
           fi

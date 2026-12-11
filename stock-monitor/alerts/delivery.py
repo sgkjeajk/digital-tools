@@ -77,9 +77,11 @@ def delete_message(chat, message_id):
         return True
     raise RuntimeError("Telegram message deletion failed (HTTP %s)." % result.get("error_code", "unknown"))
 
-def process(snapshot, path, sender=send, now=None):
-    # The alert workflow must serialize writers and persist reservations before delivery.
+def process(snapshot, path, sender=send, now=None, cycle_id=None):
+    # Serialize writers and make retries idempotent within this price-refresh cycle.
     state = load(path)
+    if cycle_id is None:
+        cycle_id = snapshot.get("last_check_completed_at")
     registry = validate_recipients(state["recipients"])
     quotes = {q.get("ticker"): q for q in snapshot.get("instruments", [])}
     ids = [r["rule_id"] for r in state["rules"]]
@@ -101,7 +103,7 @@ def process(snapshot, path, sender=send, now=None):
                 continue
             notification_id = rule["rule_id"] + ":" + recipient_id
             before = json.dumps(state, sort_keys=True, separators=(",", ":"))
-            decision = prepare(state, rule, quote, notification_id, now=now)
+            decision = prepare(state, rule, quote, notification_id, now=now, cycle_id=cycle_id)
             after = json.dumps(state, sort_keys=True, separators=(",", ":"))
             if before != after:
                 save(path, state)
@@ -130,7 +132,7 @@ def process(snapshot, path, sender=send, now=None):
             sent_at = now
             track_message(state, chat, message_id, sent_at=sent_at)
             mark_sent(state, rule["rule_id"], message_id, notification_id,
-                      chat_id=chat, sent_at=sent_at)
+                      chat_id=chat, sent_at=sent_at, cycle_id=cycle_id)
             save(path, state)
             delivered_chats.add(chat)
             delivered += 1
