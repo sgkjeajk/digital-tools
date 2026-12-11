@@ -3,10 +3,10 @@
   "pages": {
     "index.html": {
       "visibleTickers": [
-        "0P00006G0B.SI",
-        "0P00009VED.SI",
         "0P0000XMS6.SI",
         "0P0000YWCI.SI",
+        "0P00006G0B.SI",
+        "0P00009VED.SI",
         "AAPL",
         "AMZN",
         "D05.SI",
@@ -20,10 +20,11 @@
         "QQQM",
         "SHEL",
         "SPY",
-        "U11.SI"
+        "U11.SI",
+        "VOO"
       ],
       "settingsPassword": "index",
-      "savedAt": "2026-10-20T07:48:23.701Z"
+      "savedAt": "2026-12-11T22:01:27.739Z"
     },
     "tools/kwc.html": {
       "visibleTickers": [
