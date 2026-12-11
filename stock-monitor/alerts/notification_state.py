@@ -35,9 +35,15 @@ def prepare(state, rule, quote, notification_id=None, now=None):
     return None
 
 
-def mark_sent(state, rule_id, message_id, notification_id=None):
+def mark_sent(state, rule_id, message_id, notification_id=None, chat_id=None, sent_at=None):
     key = notification_id or rule_id
     record = state["notifications"][key]
     if record.get("status") != "pending":
         raise ValueError("No pending reservation")
-    record.update(status="sent", message_id=message_id)
+    record.update(status="sent", message_id=message_id, outgoing_message_tracked=True)
+    if chat_id is not None:
+        record["chat_id"] = chat_id
+    if sent_at is not None:
+        if sent_at.tzinfo is None:
+            raise ValueError("Message timestamps must include a timezone")
+        record["sent_at"] = sent_at.isoformat()
