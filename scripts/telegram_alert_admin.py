@@ -5,6 +5,7 @@ import os
 import re
 import secrets
 import sys
+import time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "stock-monitor" / "alerts"))
 from cryptography.hazmat.primitives import hashes, serialization
@@ -62,23 +63,36 @@ def find_chat_id(username, requested_at):
     username = username.lstrip("@").casefold()
     token = os.environ["TELEGRAM_BOT_TOKEN"]
     from urllib.request import Request, urlopen
-    url = "https://api.telegram.org/bot" + token + "/getUpdates?limit=100&allowed_updates=%5B%22message%22%5D"
-    with urlopen(Request(url), timeout=15) as response:
-        payload = json.load(response)
+
+    def telegram_get(method):
+        url = "https://api.telegram.org/bot" + token + "/" + method
+        with urlopen(Request(url), timeout=15) as response:
+            return json.load(response)
+
+    webhook = telegram_get("getWebhookInfo")
+    webhook_url = webhook.get("result", {}).get("url", "") if webhook.get("ok") else ""
+    if webhook_url:
+        raise ValueError("Automatic lookup is unavailable while this bot uses a webhook. Use the existing private chat ID setup, or remove the webhook before using Find and add.")
+
+    payload = telegram_get('getUpdates?limit=100&allowed_updates=%5B%22message%22%5D')
     if not payload.get("ok"):
         raise ValueError("Telegram could not check recent messages. Try again shortly.")
+    # Accept a private message sent shortly before the admin clicked the button.
+    cutoff = max(int(requested_at) - 900, int(time.time()) - 900)
+    now = int(time.time())
     matches = []
     for update in payload.get("result", []):
         message = update.get("message", {})
         sender = message.get("from", {})
         chat = message.get("chat", {})
+        message_time = int(message.get("date", 0))
         if (sender.get("username", "").casefold() == username
                 and chat.get("type") == "private"
                 and type(chat.get("id")) is int
-                and int(message.get("date", 0)) >= requested_at):
-            matches.append((int(message["date"]), chat["id"]))
+                and cutoff <= message_time <= now):
+            matches.append((message_time, chat["id"]))
     if not matches:
-        raise ValueError("No new private message found. Ask the recipient to send /start to @StkrefBot, then click Find and add again.")
+        raise ValueError("No recent private message found. Ask the recipient to send /start to @StkrefBot within the last 15 minutes, then click Find and add.")
     return max(matches)[1]
 
 def upsert_recipient_by_username(state, data):
