@@ -1,4 +1,4 @@
-"""Verify the intended private Telegram recipient and track the test message."""
+"""Verify the registered Telegram destination and send one tracked test message."""
 import json
 import os
 import time
@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "stock-monitor" / "alerts"))
 from delivery import send
 from message_cleanup import track_message
 from private_store import load, save
+from recipient_registry import validate_recipients
 
 token = os.environ["TELEGRAM_BOT_TOKEN"]
 
@@ -41,25 +42,33 @@ def call(method, **params):
             print(method, "error type", type(error).__name__)
         if attempt + 1 < attempts:
             time.sleep(3 * (attempt + 1))
-    raise SystemExit("Telegram request failed: " + method)
+    raise RuntimeError("Telegram request failed: " + method)
 
 
 if call("getMe").get("username", "").lower() != "stkrefbot":
     raise SystemExit("Unexpected bot")
-if call("getWebhookInfo").get("url"):
-    raise SystemExit("Existing webhook; stopping safely")
+
+state_path = Path(os.environ.get(
+    "STOCK_MONITOR_PRIVATE_STATE_PATH",
+    ROOT / "stock-monitor" / "alerts" / "private-state.enc"))
+state = load(state_path)
+recipients = validate_recipients(state.get("recipients", []))
 chats = set()
-for update in call("getUpdates", timeout=0):
-    message = update.get("message", {})
-    chat = message.get("chat", {})
-    sender = message.get("from", {})
+for recipient in recipients.values():
+    if not recipient["enabled"]:
+        continue
+    try:
+        chat = call("getChat", chat_id=recipient["chat_id"])
+    except RuntimeError:
+        continue
     if (chat.get("type") == "private"
-            and sender.get("username", "").lower() == "jokwanwc"
-            and chat.get("id") == sender.get("id")
-            and message.get("text", "").strip().lower() in ("hello", "/start")):
+            and chat.get("username", "").lower() == "jokwanwc"
+            and chat.get("id") == recipient["chat_id"]):
         chats.add(chat["id"])
+
 if len(chats) != 1:
-    raise SystemExit("No unique matching recipient; no message sent")
+    raise SystemExit("No unique registered chat matched jokwanwc; no message sent")
+
 chat_id = chats.pop()
 reveal = os.environ.get("REVEAL_CHAT_ID", "").lower() == "true"
 message_text = (
@@ -68,13 +77,9 @@ message_text = (
     "Stock Monitor test: Telegram recipient verified successfully. This is a test, not a stock alert."
 )
 message_id = send(chat_id, message_text)
-state_path = Path(os.environ.get(
-    "STOCK_MONITOR_PRIVATE_STATE_PATH",
-    ROOT / "stock-monitor" / "alerts" / "private-state.enc"))
-state = load(state_path)
 track_message(state, chat_id, message_id)
 save(state_path, state)
 if reveal:
-    print("Verified intended private recipient; chat ID sent only to that Telegram chat. The identifier is not printed in logs.")
+    print("Verified registered destination; chat ID sent only to that Telegram chat. It is not printed in logs.")
 else:
-    print("Intended private recipient verified; test message delivered. No chat identifier printed.")
+    print("Registered destination matched jokwanwc; test message delivered and tracked. No chat identifier printed.")
