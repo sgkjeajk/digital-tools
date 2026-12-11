@@ -64,7 +64,7 @@ def evaluate_health(snapshot, state, send_message, now=None):
         if age >= 20:
             messages.append(("warning_sent",
                 "Stock Monitor warning: no successful price refresh for 20 minutes. "
-                "Automatic recovery has been requested."))
+                "The Watchdog is checking for recovery."))
         if age >= 30:
             messages.append(("escalation_sent",
                 "Stock Monitor escalation: no successful price refresh for 30 minutes. "
