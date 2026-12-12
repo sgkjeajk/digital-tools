@@ -96,7 +96,7 @@ function clearRecipientEdit(){
 }
 function editRule(row){
   editingRuleId=row.rule_id;$("ruleId").value=row.rule_id;$("ticker").value=row.ticker;$("threshold").value=String(row.threshold_pct);
-  $("recipientIds").value=row.recipient_ids.join(",");$("ruleEnabled").value=row.enabled;
+  $("recipientIds").value=row.recipient_ids.join("\\n");$("ruleEnabled").value=row.enabled;
   $("saveRule").textContent="Update alert";$("cancelRuleEdit").hidden=false;$("ruleId").focus();
 }
 function clearRuleEdit(){
@@ -158,7 +158,7 @@ $("cancelRecipientEdit").onclick=clearRecipientEdit;
 $("saveRule").onclick=()=>run($("saveRule"),async()=>{
   const threshold=Number($("threshold").value);
   if(!Number.isFinite(threshold)||threshold<=-100||threshold>=0)throw new Error("Enter a negative drawdown threshold greater than -100%.");
-  const recipient_ids=$("recipientIds").value.split(",").map(value=>value.trim()).filter(Boolean).map(value=>recipients.find(row=>row.recipient_id.toLowerCase()===value.toLowerCase())?.recipient_id||value);
+  const recipient_ids=$("recipientIds").value.split(/[\\n,;]+/).map(value=>value.trim()).filter(Boolean).map(value=>recipients.find(row=>row.recipient_id.toLowerCase()===value.toLowerCase())?.recipient_id||value);
   await saveAndRefresh("rule",{
     rule_id:$("ruleId").value.trim(),ticker:$("ticker").value.trim().toUpperCase(),threshold_pct:threshold,
     recipient_ids,enabled:$("ruleEnabled").value,replace_rule_id:editingRuleId
