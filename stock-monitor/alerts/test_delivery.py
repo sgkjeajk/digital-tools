@@ -91,7 +91,7 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(len(calls), 4)
         self.assertIn("drawdown -8.00%", calls[2])
 
-    def test_drawdown_marker_changes_only_when_alert_drawdown_changes(self):
+    def test_price_format_tracks_previous_alert_price_direction(self):
         state = load(self.path)
         state["recipients"] = [{"recipient_id": "one", "chat_id": 101, "enabled": "Y"}]
         state["rules"] = [{
@@ -105,17 +105,20 @@ class DeliveryTests(unittest.TestCase):
             calls.append(message)
             return len(calls)
 
-        for price in (92, 91, 91):
+        for price in (90, 89, 91, 91):
             snapshot = {"instruments": [{
                 "ticker": "D05.SI", "ath": 100, "current_price": price,
             }]}
             self.assertEqual(process(snapshot, self.path, sender), 1)
 
-        self.assertIn("Current price: 92.0000", calls[0])
-        self.assertIn("drawdown <b>-9.00%</b>", calls[2])
-        self.assertIn("Current price: 91.0000", calls[4])
-        self.assertNotIn("<b>Current price: 91.0000</b>", calls[4])
-        self.assertNotIn("🟤", calls[2])
+        self.assertIn("Current price: 90.0000", calls[0])
+        self.assertIn("Current price: <u>89.0000</u>", calls[2])
+        self.assertIn("Current price: <b><u>91.0000</u></b>", calls[4])
+        self.assertIn("Current price: 91.0000", calls[6])
+        self.assertNotIn("Current price: <u>91.0000</u>", calls[6])
+        self.assertNotIn("Current price: <b>", calls[6])
+        self.assertIn("drawdown <b>-9.00%</b>", calls[4])
+        self.assertNotIn("drawdown <b>-9.00%</b>", calls[6])
 
     def test_four_ticker_batch_ends_with_one_divider(self):
         state = load(self.path)
