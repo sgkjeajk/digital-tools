@@ -112,8 +112,8 @@ class DeliveryTests(unittest.TestCase):
             self.assertEqual(process(snapshot, self.path, sender), 1)
 
         self.assertIn("Current price: 90.0000", calls[0])
-        self.assertIn("Current price: <u>89.0000</u>", calls[2])
-        self.assertIn("Current price: <b><u>91.0000</u></b>", calls[4])
+        self.assertIn("Current price: ↓ <u>89.0000</u>", calls[2])
+        self.assertIn("Current price: ↑ <b><u>91.0000</u></b>", calls[4])
         self.assertIn("Current price: 91.0000", calls[6])
         self.assertNotIn("Current price: <u>91.0000</u>", calls[6])
         self.assertNotIn("Current price: <b>", calls[6])
