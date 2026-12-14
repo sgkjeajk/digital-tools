@@ -118,7 +118,7 @@ def process(snapshot, path, sender=send, now=None, cycle_id=None):
                 current_price = round(float(decision["current_price"]), 4)
                 previous_price = float(previous_alert_price)
                 if current_price > previous_price:
-                    current_price_text = "<b><u>" + current_price_text + "</u></b>
+                    current_price_text = "<b><u>" + current_price_text + "</u></b>"
                 elif current_price < previous_price:
                     current_price_text = "<u>" + current_price_text + "</u>"
             message = (
