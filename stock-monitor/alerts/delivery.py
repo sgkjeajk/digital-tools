@@ -114,9 +114,13 @@ def process(snapshot, path, sender=send, now=None, cycle_id=None):
                 drawdown_text = "<b>" + drawdown_text + "</b>"
             current_price_text = "{current_price:.4f}".format(**decision)
             previous_alert_price = decision.get("previous_alert_price")
-            if (previous_alert_price is not None
-                    and round(float(decision["current_price"]), 4) > float(previous_alert_price)):
-                current_price_text = "<u>" + current_price_text + "</u>"
+            if previous_alert_price is not None:
+                current_price = round(float(decision["current_price"]), 4)
+                previous_price = float(previous_alert_price)
+                if current_price > previous_price:
+                    current_price_text = "<b><u>" + current_price_text + "</u></b>
+                elif current_price < previous_price:
+                    current_price_text = "<u>" + current_price_text + "</u>"
             message = (
                 "{ticker}: drawdown {drawdown_text} "
                 "(threshold {threshold_pct:.2f}%)\\n"
