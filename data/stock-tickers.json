@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": 41,
+  "revision": 42,
   "refreshIntervalMinutes": 15,
   "priceChecker": {
     "enabled": true,
@@ -13,7 +13,7 @@
       "Fund": false
     }
   },
-  "saved_at": "2026-12-23T11:09:58.689Z",
+  "saved_at": "2026-12-23T14:09:00.784Z",
   "instruments": [
     {
       "ticker": "ES3.SI",
