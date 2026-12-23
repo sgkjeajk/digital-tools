@@ -51,6 +51,7 @@
         "O39.SI",
         "QQQ",
         "QQQM",
+        "SHEL",
         "SHELL.AS",
         "SPY",
         "TSLA",
@@ -60,7 +61,7 @@
         "Z74.SI"
       ],
       "settingsPassword": "kwc",
-      "savedAt": "2026-12-23T11:29:30.429Z"
+      "savedAt": "2026-12-23T12:10:12.020Z"
     },
     "tools/syc.html": {
       "visibleTickers": [],
