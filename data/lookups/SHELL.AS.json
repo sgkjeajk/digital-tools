@@ -1,0 +1,11 @@
+{
+  "request_id": "76c49272-178d-48c3-be75-47060e5a3873",
+  "generated_at": "2026-12-23T11:07:17.735186Z",
+  "instrument": {
+    "ticker": "SHELL.AS",
+    "name": "Shell plc",
+    "region": "Amsterdam",
+    "type": "Stock",
+    "metadata_source": "Yahoo Finance quote webpage"
+  }
+}
