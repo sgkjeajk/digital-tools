@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-25T03:02:17.967540Z",
+  "generated_at": "2026-12-26T02:17:21.205813Z",
   "config_revision": 42,
   "instruments": [
     {
       "ticker": "ES3.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:36.690288Z",
+      "dividend_retrieved_at": "2026-12-26T02:16:59.630941Z",
       "dividend_per_share": 0.093,
       "dividend_yield_pct": 3.6215666327568665,
       "ex_dividend_date": "13 Aug 2026",
@@ -14,7 +14,7 @@
     },
     {
       "ticker": "GQC0.MU",
-      "dividend_retrieved_at": "2026-12-25T03:01:36.842117Z",
+      "dividend_retrieved_at": "2026-12-26T02:16:59.731299Z",
       "dividend_per_share": null,
       "dividend_yield_pct": null,
       "ex_dividend_date": null,
@@ -23,7 +23,7 @@
     },
     {
       "ticker": "QQQ",
-      "dividend_retrieved_at": "2026-12-25T03:01:37.456532Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:00.025647Z",
       "dividend_per_share": 1.181,
       "dividend_yield_pct": 0.5116594507678569,
       "ex_dividend_date": "21 Dec 2026",
@@ -33,7 +33,7 @@
     },
     {
       "ticker": "QQQM",
-      "dividend_retrieved_at": "2026-12-25T03:01:37.568169Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:00.119894Z",
       "dividend_per_share": 0.492,
       "dividend_yield_pct": 0.5306224540841848,
       "ex_dividend_date": "21 Dec 2026",
@@ -43,7 +43,7 @@
     },
     {
       "ticker": "SPY",
-      "dividend_retrieved_at": "2026-12-25T03:01:37.723724Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:00.186147Z",
       "dividend_per_share": 2.337,
       "dividend_yield_pct": 1.0714464324091257,
       "ex_dividend_date": "18 Dec 2026",
@@ -53,7 +53,7 @@
     },
     {
       "ticker": "VOO",
-      "dividend_retrieved_at": "2026-12-25T03:01:37.885712Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:00.278954Z",
       "dividend_per_share": 2.044,
       "dividend_yield_pct": 1.1321670097030285,
       "ex_dividend_date": "21 Dec 2026",
@@ -63,7 +63,7 @@
     },
     {
       "ticker": "VTI",
-      "dividend_retrieved_at": "2026-12-25T03:01:38.032583Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:00.368207Z",
       "dividend_per_share": 1.125,
       "dividend_yield_pct": 1.1309834041969553,
       "ex_dividend_date": "22 Dec 2026",
@@ -73,7 +73,7 @@
     },
     {
       "ticker": "1155.KL",
-      "dividend_retrieved_at": "2026-12-25T03:01:38.147833Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:00.458020Z",
       "dividend_per_share": 0.31,
       "dividend_yield_pct": 6.336633663366337,
       "ex_dividend_date": "23 Sep 2026",
@@ -83,7 +83,7 @@
     },
     {
       "ticker": "AAPL",
-      "dividend_retrieved_at": "2026-12-25T03:01:38.372018Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:00.552216Z",
       "dividend_per_share": 0.27,
       "dividend_yield_pct": 0.3096692038317947,
       "ex_dividend_date": "12 Nov 2026",
@@ -93,7 +93,7 @@
     },
     {
       "ticker": "AMZN",
-      "dividend_retrieved_at": "2026-12-25T03:01:38.489768Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:00.656217Z",
       "dividend_per_share": null,
       "dividend_yield_pct": null,
       "ex_dividend_date": null,
@@ -102,7 +102,7 @@
     },
     {
       "ticker": "BN4.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:39.036283Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:00.945523Z",
       "dividend_per_share": 0.15,
       "dividend_yield_pct": 4.10958904109589,
       "ex_dividend_date": "11 Aug 2026",
@@ -112,7 +112,7 @@
     },
     {
       "ticker": "D05.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:39.161789Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:01.073748Z",
       "dividend_per_share": 0.81,
       "dividend_yield_pct": 5.300179944380828,
       "ex_dividend_date": "13 Nov 2026",
@@ -122,7 +122,7 @@
     },
     {
       "ticker": "GOOGL",
-      "dividend_retrieved_at": "2026-12-25T03:01:39.315029Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:01.194054Z",
       "dividend_per_share": 0.22,
       "dividend_yield_pct": 0.2982209577348918,
       "ex_dividend_date": "07 Dec 2026",
@@ -132,7 +132,7 @@
     },
     {
       "ticker": "META",
-      "dividend_retrieved_at": "2026-12-25T03:01:39.408674Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:01.281636Z",
       "dividend_per_share": 0.525,
       "dividend_yield_pct": 0.28522920203735147,
       "ex_dividend_date": "14 Dec 2026",
@@ -142,7 +142,7 @@
     },
     {
       "ticker": "MSFT",
-      "dividend_retrieved_at": "2026-12-25T03:01:39.555924Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:01.354305Z",
       "dividend_per_share": 0.98,
       "dividend_yield_pct": 0.7974550222470604,
       "ex_dividend_date": "19 Nov 2026",
@@ -152,7 +152,7 @@
     },
     {
       "ticker": "NDAQ",
-      "dividend_retrieved_at": "2026-12-25T03:01:39.691255Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:01.443750Z",
       "dividend_per_share": 0.31,
       "dividend_yield_pct": 1.043932144410613,
       "ex_dividend_date": "04 Dec 2026",
@@ -162,7 +162,7 @@
     },
     {
       "ticker": "NVDA",
-      "dividend_retrieved_at": "2026-12-25T03:01:39.834810Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:01.524029Z",
       "dividend_per_share": 0.25,
       "dividend_yield_pct": 0.539542808462303,
       "ex_dividend_date": "02 Dec 2026",
@@ -172,7 +172,7 @@
     },
     {
       "ticker": "O39.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:40.000486Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:01.622566Z",
       "dividend_per_share": 0.47,
       "dividend_yield_pct": 4.223652453740949,
       "ex_dividend_date": "17 Aug 2026",
@@ -182,7 +182,7 @@
     },
     {
       "ticker": "SHEL",
-      "dividend_retrieved_at": "2026-12-25T03:01:40.173779Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:01.715078Z",
       "dividend_per_share": 0.7812,
       "dividend_yield_pct": 3.1750961238859245,
       "ex_dividend_date": "13 Nov 2026",
@@ -192,7 +192,7 @@
     },
     {
       "ticker": "SHELL.AS",
-      "dividend_retrieved_at": "2026-12-25T03:01:40.304670Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:01.809340Z",
       "dividend_per_share": 0.3648985,
       "dividend_yield_pct": 3.148603645890187,
       "ex_dividend_date": "12 Nov 2026",
@@ -201,7 +201,7 @@
     },
     {
       "ticker": "TSLA",
-      "dividend_retrieved_at": "2026-12-25T03:01:40.460845Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:01.895881Z",
       "dividend_per_share": null,
       "dividend_yield_pct": null,
       "ex_dividend_date": null,
@@ -210,7 +210,7 @@
     },
     {
       "ticker": "U11.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:41.247174Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:02.153085Z",
       "dividend_per_share": 0.88,
       "dividend_yield_pct": 4.657293497363796,
       "ex_dividend_date": "17 Aug 2026",
@@ -220,7 +220,7 @@
     },
     {
       "ticker": "Z74.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:41.400140Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:02.230714Z",
       "dividend_per_share": 0.09,
       "dividend_yield_pct": 4.519906323185012,
       "ex_dividend_date": "30 Nov 2026",
@@ -230,25 +230,25 @@
     },
     {
       "ticker": "0P00006FYP.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:41.507926Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:02.320246Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P00006FYU",
-      "dividend_retrieved_at": "2026-12-25T03:01:41.984311Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:02.604122Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P00006FZD.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:42.617238Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:02.846261Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P00006G0B.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:43.139328Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:03.105788Z",
       "dividend_per_share": 0.013437,
       "dividend_yield_pct": 5.955108750632271,
       "ex_dividend_date": "01 Dec 2026",
@@ -258,7 +258,7 @@
     },
     {
       "ticker": "0P00006G0E.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:43.287850Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:03.191405Z",
       "dividend_per_share": 0.007439,
       "dividend_yield_pct": 6.317520049352251,
       "ex_dividend_date": "01 Dec 2026",
@@ -268,7 +268,7 @@
     },
     {
       "ticker": "0P00006G0K.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:43.406946Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:03.270454Z",
       "dividend_per_share": 0.02463,
       "dividend_yield_pct": 5.223779603673272,
       "ex_dividend_date": "01 Oct 2026",
@@ -278,7 +278,7 @@
     },
     {
       "ticker": "0P00006O9U.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:43.581514Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:03.349891Z",
       "dividend_per_share": 0.0072,
       "dividend_yield_pct": 5.642973412913728,
       "ex_dividend_date": "01 Dec 2026",
@@ -288,7 +288,7 @@
     },
     {
       "ticker": "0P00006OE7.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:43.694781Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:03.431754Z",
       "dividend_per_share": null,
       "dividend_yield_pct": null,
       "ex_dividend_date": null,
@@ -297,13 +297,13 @@
     },
     {
       "ticker": "0P00006OHZ.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:44.216985Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:03.714925Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P00006ONO.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:44.776500Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:03.939029Z",
       "dividend_per_share": 0.022,
       "dividend_yield_pct": 3.9379995156212164,
       "ex_dividend_date": "01 Oct 2026",
@@ -313,7 +313,7 @@
     },
     {
       "ticker": "0P00006OSF.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:44.930442Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:04.048489Z",
       "dividend_per_share": 0.0332,
       "dividend_yield_pct": 4.212278343255873,
       "ex_dividend_date": "01 Sep 2026",
@@ -323,19 +323,19 @@
     },
     {
       "ticker": "0P00006X58",
-      "dividend_retrieved_at": "2026-12-25T03:01:45.040628Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:04.130174Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P00009N7A.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:45.725250Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:04.448699Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P00009VED.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:46.296336Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:04.743891Z",
       "dividend_per_share": 0.045,
       "dividend_yield_pct": 8.985024958402663,
       "ex_dividend_date": "01 Dec 2026",
@@ -345,7 +345,7 @@
     },
     {
       "ticker": "0P0000AAP5.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:46.485901Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:04.840999Z",
       "dividend_per_share": null,
       "dividend_yield_pct": null,
       "ex_dividend_date": null,
@@ -354,7 +354,7 @@
     },
     {
       "ticker": "0P0000IYVB.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:47.014062Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:05.119736Z",
       "dividend_per_share": null,
       "dividend_yield_pct": null,
       "ex_dividend_date": null,
@@ -363,7 +363,7 @@
     },
     {
       "ticker": "0P0000IYVJ.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:47.552314Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:05.430382Z",
       "dividend_per_share": null,
       "dividend_yield_pct": null,
       "ex_dividend_date": null,
@@ -372,73 +372,73 @@
     },
     {
       "ticker": "0P0000JUE8.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:48.103471Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:05.647734Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0000N6XR.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:48.776547Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:05.953127Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0000PTOL.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:49.310110Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:06.239307Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0000PYTM.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:49.914381Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:06.553019Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0000RU7Y.L",
-      "dividend_retrieved_at": "2026-12-25T03:01:50.472407Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:06.893863Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0000SX14",
-      "dividend_retrieved_at": "2026-12-25T03:01:50.954661Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:07.197365Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0000T1AS.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:51.588526Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:07.470134Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0000T1B1.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:52.153663Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:07.757290Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0000TJ2I.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:52.807852Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:08.037897Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0000TJ2J.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:53.342219Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:08.359405Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0000TJ2K.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:53.856770Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:08.561887Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0000TZQ7.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:54.471730Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:08.850363Z",
       "dividend_per_share": 0.004685,
       "dividend_yield_pct": 6.624104234527688,
       "ex_dividend_date": "01 Dec 2026",
@@ -448,19 +448,19 @@
     },
     {
       "ticker": "0P0000U879.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:54.574584Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:08.931720Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0000W76V.F",
-      "dividend_retrieved_at": "2026-12-25T03:01:55.112170Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:09.229405Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0000W8JB.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:55.677019Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:09.530628Z",
       "dividend_per_share": 0.0099,
       "dividend_yield_pct": 5.2247952009288525,
       "ex_dividend_date": "01 Oct 2026",
@@ -470,13 +470,13 @@
     },
     {
       "ticker": "0P0000WX0N",
-      "dividend_retrieved_at": "2026-12-25T03:01:55.827577Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:09.612347Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0000X071",
-      "dividend_retrieved_at": "2026-12-25T03:01:56.429622Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:09.928406Z",
       "dividend_per_share": 0.671,
       "dividend_yield_pct": 6.074157484114855,
       "ex_dividend_date": "08 Dec 2026",
@@ -486,7 +486,7 @@
     },
     {
       "ticker": "0P0000XMS6.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:56.578751Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:09.993114Z",
       "dividend_per_share": 0.046157,
       "dividend_yield_pct": 6.845944700460829,
       "ex_dividend_date": "25 Nov 2026",
@@ -496,7 +496,7 @@
     },
     {
       "ticker": "0P0000Y077.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:56.743566Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:10.075289Z",
       "dividend_per_share": 0.040177,
       "dividend_yield_pct": 6.9558090185676384,
       "ex_dividend_date": "25 Nov 2026",
@@ -506,7 +506,7 @@
     },
     {
       "ticker": "0P0000Y1XJ.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:56.934798Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:10.157557Z",
       "dividend_per_share": 0.004705,
       "dividend_yield_pct": 6.622702702702703,
       "ex_dividend_date": "01 Dec 2026",
@@ -516,7 +516,7 @@
     },
     {
       "ticker": "0P0000YJFF.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:57.051350Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:10.242469Z",
       "dividend_per_share": 0.074,
       "dividend_yield_pct": 6.185567010309279,
       "ex_dividend_date": "08 Dec 2026",
@@ -526,7 +526,7 @@
     },
     {
       "ticker": "0P0000YWCI.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:57.218657Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:10.311738Z",
       "dividend_per_share": 0.037,
       "dividend_yield_pct": 5.757575757575758,
       "ex_dividend_date": "01 Dec 2026",
@@ -536,7 +536,7 @@
     },
     {
       "ticker": "0P0000Z32L.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:57.335629Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:10.377875Z",
       "dividend_per_share": 0.05381,
       "dividend_yield_pct": 8.801336131214937,
       "ex_dividend_date": "15 Dec 2026",
@@ -546,19 +546,19 @@
     },
     {
       "ticker": "0P00010B1T.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:57.434593Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:10.529149Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P00011RFD",
-      "dividend_retrieved_at": "2026-12-25T03:01:58.025160Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:10.822374Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P00011VRH.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:58.507478Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:11.120353Z",
       "dividend_per_share": 0.044,
       "dividend_yield_pct": 3.5762942779291556,
       "ex_dividend_date": "30 Nov 2026",
@@ -568,13 +568,13 @@
     },
     {
       "ticker": "0P00014JQA",
-      "dividend_retrieved_at": "2026-12-25T03:01:58.712008Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:11.246622Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P00014NHG.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:59.363331Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:11.521442Z",
       "dividend_per_share": 0.420645,
       "dividend_yield_pct": 7.822732576223715,
       "ex_dividend_date": "16 Dec 2026",
@@ -584,7 +584,7 @@
     },
     {
       "ticker": "0P00015GRZ.SI",
-      "dividend_retrieved_at": "2026-12-25T03:01:59.469263Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:11.586660Z",
       "dividend_per_share": 0.073908,
       "dividend_yield_pct": 6.920437636761487,
       "ex_dividend_date": "01 Dec 2026",
@@ -594,13 +594,13 @@
     },
     {
       "ticker": "0P00015HVX",
-      "dividend_retrieved_at": "2026-12-25T03:01:59.599049Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:11.667112Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001666N.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:00.180523Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:11.945231Z",
       "dividend_per_share": 0.02,
       "dividend_yield_pct": 5.68147013782542,
       "ex_dividend_date": "01 Oct 2026",
@@ -610,25 +610,25 @@
     },
     {
       "ticker": "0P00016JAZ.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:00.328115Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:12.019253Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P00017HVE.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:00.961455Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:12.277628Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P00018GXP.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:01.557015Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:12.572392Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P00018U5Y.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:02.061261Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:12.881223Z",
       "dividend_per_share": 0.051777,
       "dividend_yield_pct": 6.263764342879183,
       "ex_dividend_date": "01 Dec 2026",
@@ -638,25 +638,25 @@
     },
     {
       "ticker": "0P00018YBU.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:02.170303Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:12.944440Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P00018ZTZ.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:02.655710Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:13.250747Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001BFPY.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:03.241446Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:13.565328Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001BMQK",
-      "dividend_retrieved_at": "2026-12-25T03:02:03.830511Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:13.831685Z",
       "dividend_per_share": 0.078665,
       "dividend_yield_pct": 0.350494564248797,
       "ex_dividend_date": "13 May 2026",
@@ -666,7 +666,7 @@
     },
     {
       "ticker": "0P0001BW40.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:03.932732Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:13.911537Z",
       "dividend_per_share": 0.136928,
       "dividend_yield_pct": 7.414679300291546,
       "ex_dividend_date": "01 Dec 2026",
@@ -676,7 +676,7 @@
     },
     {
       "ticker": "0P0001CM2M.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:04.111113Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:13.982204Z",
       "dividend_per_share": 0.34,
       "dividend_yield_pct": 2.6969124133585387,
       "ex_dividend_date": "01 Dec 2026",
@@ -686,13 +686,13 @@
     },
     {
       "ticker": "0P0001D4AK.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:04.263848Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:14.045435Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001D7HH.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:04.795568Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:14.376429Z",
       "dividend_per_share": 0.0053,
       "dividend_yield_pct": 4.134929270946682,
       "ex_dividend_date": "01 Dec 2026",
@@ -702,31 +702,31 @@
     },
     {
       "ticker": "0P0001E2A6.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:04.907919Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:14.454852Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001E2J0.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:05.420001Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:14.740081Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001F4NU.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:05.924505Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:15.003649Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001FL3C.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:06.450610Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:15.276508Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001H0AT.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:07.043819Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:15.551143Z",
       "dividend_per_share": 0.005431,
       "dividend_yield_pct": 9.14053295932679,
       "ex_dividend_date": "01 Dec 2026",
@@ -736,7 +736,7 @@
     },
     {
       "ticker": "0P0001HOCP.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:07.225803Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:15.627022Z",
       "dividend_per_share": 0.039,
       "dividend_yield_pct": 7.066290550070523,
       "ex_dividend_date": "30 Nov 2026",
@@ -746,19 +746,19 @@
     },
     {
       "ticker": "0P0001I4B8.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:07.323977Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:15.690442Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001I7S8.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:07.953525Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:15.979633Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001I7S9.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:08.456467Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:16.238010Z",
       "dividend_per_share": 0.0042,
       "dividend_yield_pct": 6.569343065693431,
       "ex_dividend_date": "30 Nov 2026",
@@ -768,7 +768,7 @@
     },
     {
       "ticker": "0P0001I7SB.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:08.620861Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:16.314890Z",
       "dividend_per_share": 0.01,
       "dividend_yield_pct": 5.226025607525477,
       "ex_dividend_date": "30 Sep 2026",
@@ -778,7 +778,7 @@
     },
     {
       "ticker": "0P0001IGY0.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:08.725479Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:16.390259Z",
       "dividend_per_share": 0.02584,
       "dividend_yield_pct": 4.428374008828304,
       "ex_dividend_date": "15 Dec 2026",
@@ -788,13 +788,13 @@
     },
     {
       "ticker": "0P0001IL1V.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:08.865968Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:16.451878Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001IM92.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:09.714599Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:16.735086Z",
       "dividend_per_share": 0.27,
       "dividend_yield_pct": 3.6792568145703455,
       "ex_dividend_date": "09 Dec 2026",
@@ -804,13 +804,13 @@
     },
     {
       "ticker": "0P0001IXUF",
-      "dividend_retrieved_at": "2026-12-25T03:02:09.813698Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:16.824785Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001JDPY",
-      "dividend_retrieved_at": "2026-12-25T03:02:10.373572Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:17.096649Z",
       "dividend_per_share": 0.07,
       "dividend_yield_pct": 7.925350743945127,
       "ex_dividend_date": "01 Dec 2026",
@@ -820,7 +820,7 @@
     },
     {
       "ticker": "0P0001JDPZ.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:10.562505Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:17.197115Z",
       "dividend_per_share": 0.07,
       "dividend_yield_pct": 7.558727385171152,
       "ex_dividend_date": "01 Dec 2026",
@@ -830,7 +830,7 @@
     },
     {
       "ticker": "0P0001JLUD.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:10.721110Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:17.265580Z",
       "dividend_per_share": 0.039549,
       "dividend_yield_pct": 3.675949182109618,
       "ex_dividend_date": "07 Dec 2026",
@@ -840,13 +840,13 @@
     },
     {
       "ticker": "0P0001KEXO.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:10.885154Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:17.344633Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001KY9J.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:11.361708Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:17.602784Z",
       "dividend_per_share": 0.12,
       "dividend_yield_pct": 6.728696079991897,
       "ex_dividend_date": "01 Dec 2026",
@@ -856,19 +856,19 @@
     },
     {
       "ticker": "0P0001L7YH.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:11.503149Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:17.672130Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001LJIP.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:12.075536Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:17.960124Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001LLU2.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:12.701818Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:18.262563Z",
       "dividend_per_share": 0.723554,
       "dividend_yield_pct": 3.5448678386240045,
       "ex_dividend_date": "30 Sep 2026",
@@ -878,13 +878,13 @@
     },
     {
       "ticker": "0P0001ME6T.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:12.822169Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:18.333056Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001N40P.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:13.393439Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:18.652803Z",
       "dividend_per_share": 0.5813,
       "dividend_yield_pct": 6.290670376489,
       "ex_dividend_date": "01 Dec 2026",
@@ -894,13 +894,13 @@
     },
     {
       "ticker": "0P0001OHDD.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:13.495824Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:18.719433Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001OHDE.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:13.957595Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:18.940365Z",
       "dividend_per_share": 0.0042,
       "dividend_yield_pct": 7.556221889055472,
       "ex_dividend_date": "30 Nov 2026",
@@ -910,25 +910,25 @@
     },
     {
       "ticker": "0P0001OPAK.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:14.107721Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:19.016618Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001OR0L.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:14.693099Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:19.285792Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001PC8P",
-      "dividend_retrieved_at": "2026-12-25T03:02:15.259111Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:19.607598Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001PC8U",
-      "dividend_retrieved_at": "2026-12-25T03:02:15.764419Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:19.898872Z",
       "dividend_per_share": 0.52,
       "dividend_yield_pct": 6.1439496534692895,
       "ex_dividend_date": "30 Nov 2026",
@@ -938,7 +938,7 @@
     },
     {
       "ticker": "0P0001PMVA",
-      "dividend_retrieved_at": "2026-12-25T03:02:15.851286Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:19.981728Z",
       "dividend_per_share": 0.0479,
       "dividend_yield_pct": 5.083184918118239,
       "ex_dividend_date": "01 Dec 2026",
@@ -948,7 +948,7 @@
     },
     {
       "ticker": "0P0001QQ6S.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:15.953978Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:20.048680Z",
       "dividend_per_share": 0.023159,
       "dividend_yield_pct": 3.0050724637681157,
       "ex_dividend_date": "25 Nov 2026",
@@ -958,13 +958,13 @@
     },
     {
       "ticker": "0P0001R7JV.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:16.058379Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:20.157957Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001RE6O.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:16.654542Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:20.505205Z",
       "dividend_per_share": 0.032015,
       "dividend_yield_pct": 2.8012069962416883,
       "ex_dividend_date": "25 Nov 2026",
@@ -974,7 +974,7 @@
     },
     {
       "ticker": "0P0001RFVY.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:16.748009Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:20.575270Z",
       "dividend_per_share": 0.333683,
       "dividend_yield_pct": 3.402078986142932,
       "ex_dividend_date": "25 Nov 2026",
@@ -984,7 +984,7 @@
     },
     {
       "ticker": "0P0001RN2G.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:16.855495Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:20.681547Z",
       "dividend_per_share": 0.0067,
       "dividend_yield_pct": 1.3543338683788122,
       "ex_dividend_date": "01 Jul 2026",
@@ -994,13 +994,13 @@
     },
     {
       "ticker": "0P0001RQ7I.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:16.997485Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:20.744517Z",
       "dividend_error": "Dividend sources unavailable or missing; prior values retained",
       "dividend_fallback_error": "Exact Google Finance ticker not available"
     },
     {
       "ticker": "0P0001S1E0.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:17.615812Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:21.024754Z",
       "dividend_per_share": 0.07446,
       "dividend_yield_pct": 7.351236146632566,
       "ex_dividend_date": "25 Nov 2026",
@@ -1010,7 +1010,7 @@
     },
     {
       "ticker": "0P0001SSOL.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:17.758843Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:21.087171Z",
       "dividend_per_share": 0.151,
       "dividend_yield_pct": 7.0236753100338225,
       "ex_dividend_date": "01 Oct 2026",
@@ -1020,7 +1020,7 @@
     },
     {
       "ticker": "0P0001UKZ7.SI",
-      "dividend_retrieved_at": "2026-12-25T03:02:17.861951Z",
+      "dividend_retrieved_at": "2026-12-26T02:17:21.146071Z",
       "dividend_error": null,
       "dividend_per_share": 0.005,
       "dividend_yield_pct": 0.532708288940976,
